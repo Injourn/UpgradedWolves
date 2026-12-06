@@ -22,15 +22,16 @@ jobs:
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: validate gradle wrapper
-        uses: gradle/wrapper-validation-action@v1
+        uses: gradle/actions/wrapper-validation@v3
       - name: setup jdk 21
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: 21
       - uses: actions/cache@v4
-        with: 
+        with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
@@ -46,18 +47,16 @@ jobs:
           MY_STRING="${MY_STRING//'%'/'%25'}"
           MY_STRING="${MY_STRING//$'\n'/'%0A'}"
           MY_STRING="${MY_STRING//$'\r'/'%0D'}"
-          echo "::set-output name=log::$MY_STRING"
+          echo "log=$MY_STRING" >> "$GITHUB_OUTPUT"
       - name: buildwith Gradle
         run: ./gradlew build
-      - uses: actions/github-script@v2
+      - name: Get Jar File Name
         id: fname
-        with:
-          result-encoding: string
-          script: |
-            const fs = require("fs")
-            return fs.readdirSync("./build/libs/").filter(e => !e.endsWith("dev.jar") && !e.endsWith("sources.jar") && e.endsWith(".jar"))[0].replace(".jar", "");
+        run: |
+          JAR=$(find ./build/libs -maxdepth 1 -name '*.jar' ! -name '*dev.jar' ! -name '*sources.jar' | head -1)
+          echo "result=$(basename "${JAR%.jar}")" >> "$GITHUB_OUTPUT"
       - name: Upload to curseforge
-        uses: itsmeow/curseforge-upload@v2
+        uses: itsmeow/curseforge-upload@v3
         with:
           token: ${{ secrets.CFUPLOADKEY }}
           project_id: 509557
@@ -68,23 +67,10 @@ jobs:
           game_versions: 77784:1.21,2:Java 21,68441:Forge
           release_type: release
       - name: Create Git Release
-        id: create_release
-        uses: actions/create-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This token is provided by Actions, you do not need to create your own token
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
-          body: ${{ steps.changelog.outputs.log }}
-          draft: false
-          prerelease: false
-      - name: Upload Release Asset
-        id: upload-release-asset 
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }} 
-          asset_path: ./build/libs/${{ steps.fname.outputs.result }}.jar
-          asset_name: ${{ steps.fname.outputs.result }}
-          asset_content_type: application/zip
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "Release ${{ github.ref_name }}" \
+            --notes "${{ steps.changelog.outputs.log }}" \
+            "./build/libs/${{ steps.fname.outputs.result }}.jar"
