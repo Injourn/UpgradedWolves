@@ -175,7 +175,7 @@ tasks.named('processResources', ProcessResources).configure {
     // the dev-time mod file to be discovered as a valid mod (FML scans the directory that
     // contains META-INF/mods.toml for .class files). Copy the metadata into the compiled
     // classes output so the dev runtime has a single mod file with metadata + implementation.
-    exclude 'META-INF/mods.toml'
+    exclude 'META-INF/mods.toml', 'pack.mcmeta'
 }
 
 // Fuse the mod metadata into the compiled classes output directory so the dev-time
@@ -200,6 +200,13 @@ tasks.register('fuseModsToml', Copy) {
 tasks.register('fusePackMetadata', Copy) {
     from file('src/main/resources/pack.mcmeta')
     into file('build/classes/java/main')
+    expand([
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+        minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+        forge_version: forge_version, forge_version_range: forge_version_range,
+        loader_version_range: loader_version_range,
+    ])
 }
 
 tasks.named('classes') {
