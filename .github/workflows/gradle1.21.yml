@@ -31,7 +31,7 @@ jobs:
         uses: actions/setup-java@v1
         with:
           java-version: 21
-      - uses: actions/cache@v2
+      - uses: actions/cache@v4
         with: 
           path: |
             ~/.gradle/caches
@@ -71,7 +71,7 @@ jobs:
           game_versions: 77784:1.21,2:Java 21,68441:Forge
           release_type: alpha
       - name: upload artifacts
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: Artifacts
           path: build/libs/
