@@ -11,7 +11,6 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 public class ModChestLoot{
 
@@ -23,6 +22,7 @@ public class ModChestLoot{
             new LootTableProvider(
                 packOutput,
                 Collections.EMPTY_SET,
-                List.of(new LootTableProvider.SubProviderEntry(ModChestLootTable::new,LootContextParamSets.CHEST))));
+                List.of(new LootTableProvider.SubProviderEntry(lookup -> new ModChestLootTable(lookup),LootContextParamSets.CHEST)),
+                event.getLookupProvider()));
     }
 }
