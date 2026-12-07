@@ -50,9 +50,15 @@ public class TrainingItemMessage implements IMessage<TrainingItemMessage> {
     @OnlyIn(Dist.CLIENT)
     private void setItemAttribute(TrainingItemMessage message){
         Minecraft mc = Minecraft.getInstance();
+        if(mc.level == null)
+            return;
         LocalPlayer player = (LocalPlayer)mc.level.getEntity(message.playerId);
+        if(player == null)
+            return;
         ItemStack foodItem = TrainingEventHandler.getFoodStack(player);
         ITraining handler = TrainingHandler.getHandler(foodItem);
+        if(handler == null)
+            return;
         handler.setAttribute(message.wolfValue);
     }
 

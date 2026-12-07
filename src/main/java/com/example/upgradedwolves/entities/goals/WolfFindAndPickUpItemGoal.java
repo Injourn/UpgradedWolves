@@ -25,9 +25,7 @@ public class WolfFindAndPickUpItemGoal extends Goal implements IUpdateableGoal{
     Wolf wolf;
     WolfItemStackHandler wolfInventory;
     Entity item;
-    int unseenMemoryTicks;
     int targetUnseenTicks;
-    double distance;
     Vec3 initialPoint;
     Vec3 endPoint;
 
@@ -36,24 +34,27 @@ public class WolfFindAndPickUpItemGoal extends Goal implements IUpdateableGoal{
         this.wolf = owner;
         IWolfStats handler = WolfStatsHandler.getHandler(wolf);
         this.wolfInventory = handler.getInventory();
-        this.unseenMemoryTicks = 10 * handler.getLevel(WolfStatsEnum.Intelligence);
-        distance = 12.0D + handler.getDetectionBonus();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE,Goal.Flag.LOOK));
     }
 
     @Override
     public boolean canUse() {
         item = null;
-        if(item != null || wolf.isInSittingPose() || wolf.getMainHandItem() != ItemStack.EMPTY)
+        if(wolf.isInSittingPose() || wolf.getMainHandItem() != ItemStack.EMPTY)
             return false;
+        targetUnseenTicks = 0;
+        initialPoint = null;
+        endPoint = null;
         for(ItemEntity itementity : wolf.level().getEntitiesOfClass(ItemEntity.class, wolf.getBoundingBox().inflate(12.0D, 0.0D, 12.0D))) {
             if (wolfInventory.getAvailableSlot(itementity.getItem()) >= 0 && canEasilyReach(itementity)) {                
                 item = itementity;
                 return true;
             }
         }
-        for(WolfChaseableEntity wolfToy : wolf.level().getEntitiesOfClass(WolfChaseableEntity.class, wolf.getBoundingBox().inflate(36.0D, 5.0D, 36.0D))){
-            if (wolfInventory.getAvailableSlot(wolfToy.getItem()) >= 0 && canEasilyReach(wolfToy)){
+        for(WolfChaseableEntity wolfToy : wolf.level().getEntitiesOfClass(WolfChaseableEntity.class, wolf.getBoundingBox().inflate(36.0D, 12.0D, 36.0D))){
+            // Flying toys can be in the air, so the path-based canEasilyReach check is unreliable here;
+            // rely on the distance/LOS gates in shouldChase instead of requiring a path to the airborne target.
+            if (wolfInventory.getAvailableSlot(wolfToy.getItem()) >= 0){
                 item = wolfToy;
                 initialPoint = wolf.getPosition(1);
                 return true;
@@ -101,7 +102,7 @@ public class WolfFindAndPickUpItemGoal extends Goal implements IUpdateableGoal{
         }
     }
 
-    private boolean shouldChase(double multiplier, Entity item){       
+    private boolean shouldChase(double multiplier, Entity item){        
         double d0 = this.getTargetDistance();
         if (wolf.distanceToSqr(item) > d0 * d0 * multiplier) {
             this.item = null;
@@ -109,10 +110,13 @@ public class WolfFindAndPickUpItemGoal extends Goal implements IUpdateableGoal{
         } else {
             if (wolf.getSensing().hasLineOfSight(item)) {
                 this.targetUnseenTicks = 0;
-            } else if (++this.targetUnseenTicks > this.unseenMemoryTicks * multiplier) {
-                this.item = null;
-                return false;
-            }                
+            } else {
+                int unseenMemoryTicks = 10 + 10 * WolfStatsHandler.getHandler(wolf).getLevel(WolfStatsEnum.Intelligence);
+                if (++this.targetUnseenTicks > unseenMemoryTicks * multiplier) {
+                    this.item = null;
+                    return false;
+                }
+            }
             return true; 
         }        
     }
@@ -142,8 +146,8 @@ public class WolfFindAndPickUpItemGoal extends Goal implements IUpdateableGoal{
     }
 
     @Override
-    public void Update(IWolfStats handler, Wolf wolf) {        
-        distance = 12.0D + handler.getDetectionBonus();
+    public void Update(IWolfStats handler, Wolf wolf) {
+        targetUnseenTicks = 0;
     }
     public void setEndPoint(Vec3 end){
         endPoint = end;

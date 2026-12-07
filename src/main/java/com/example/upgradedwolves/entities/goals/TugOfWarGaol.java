@@ -11,12 +11,9 @@ import com.example.upgradedwolves.network.message.RenderMessage;
 import com.example.upgradedwolves.network.PacketHandler;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,7 +32,6 @@ public class TugOfWarGaol extends Goal {
         IWolfStats handler = WolfStatsHandler.getHandler(wolf);
         if(handler.getRopeHolder() != null){
             playerIn = (Player)handler.getRopeHolder();
-            setWolfPath();
             timeActive = 0;
             return true;
         }
@@ -58,34 +54,29 @@ public class TugOfWarGaol extends Goal {
     }
 
     @Override
-    public void tick() {        
+    public void tick() {
         super.tick();
-        if(wolf.getNavigation().isDone()){
-            setWolfPath();
-        }
-        float distance = wolf.distanceTo(playerIn);
-        if(distance > 4){
-            double d0 = (playerIn.getX() - wolf.getX()) / (double)distance;
-            double d1 = (playerIn.getY() - wolf.getY()) / (double)distance;
-            double d2 = (playerIn.getZ() - wolf.getZ()) / (double)distance;
-            wolf.setDeltaMovement(wolf.getDeltaMovement().add(Math.copySign(d0 * d0 * 0.5D, d0), Math.copySign(d1 * d1 * 0.5D, d1), Math.copySign(d2 * d2 * 0.5D, d2)));
-            PacketHandler.INSTANCE.send(new MovePlayerMessage(playerIn.getUUID(),d0,d1,d2),PacketDistributor.PLAYER.with((ServerPlayer)playerIn));
+        if (playerIn == null)
+            return;
+        double distance = wolf.distanceTo(playerIn);
+        if (distance <= 1.0E-5D)
+            return;
+        // Face the rope holder
+        float yaw = (float)(Math.atan2(playerIn.getZ() - wolf.getZ(), playerIn.getX() - wolf.getX()) * 180.0D / Math.PI) - 90.0F;
+        wolf.setYRot(yaw);
+        wolf.getLookControl().setLookAt(playerIn, 10.0F, wolf.getMaxHeadXRot());
+        // Lean away from the rope holder, keeping the rope taut
+        double d0 = (wolf.getX() - playerIn.getX()) / distance;
+        double d1 = (wolf.getY() - playerIn.getY()) / distance;
+        double d2 = (wolf.getZ() - playerIn.getZ()) / distance;
+        // Gentle constant push away from the rope holder (≈0.02/tick; ground friction gives terminal ~0.2)
+        double push = 0.02D;
+        wolf.setDeltaMovement(wolf.getDeltaMovement().add(d0 * push, d1 * push, d2 * push));
+        if (distance > 4.0D) {
+            // Pull the player toward the wolf
+            PacketHandler.INSTANCE.send(new MovePlayerMessage(playerIn.getUUID(),-d0,-d1,-d2),PacketDistributor.PLAYER.with((ServerPlayer)playerIn));
         }
         
-    }
-
-    private void setWolfPath(){
-        Vec3 position;
-        
-        for(int i = 0; i < 10; i++){
-            
-            position = DefaultRandomPos.getPosAway(wolf,10,3,playerIn.getPosition(1));;
-            if(position != null){
-                Path path = wolf.getNavigation().createPath(position.x,position. y, position.z, 0);
-                wolf.getNavigation().moveTo(path, .5);
-                break;
-            }
-        }        
     }
 
 }

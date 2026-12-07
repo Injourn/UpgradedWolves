@@ -101,6 +101,8 @@ public class WolfPlayerInteraction {
                 final ItemStack tugOfWarRopeItem = TrainingEventHandler.getPlayerHoldingItemStack(event.getEntity(), TugOfWarRopeItem.class);                
                 if(foodItem != null){
                     final ITraining tHandler = TrainingHandler.getHandler(foodItem);
+                    if(tHandler == null)
+                        return;
                     final int item = tHandler.getAttribute();                
                     if(item == 0)
                         return;

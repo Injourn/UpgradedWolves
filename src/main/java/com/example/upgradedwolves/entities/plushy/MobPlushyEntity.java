@@ -19,12 +19,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -33,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,7 +37,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraftforge.api.distmarker.Dist;
 
 public class MobPlushyEntity extends ThrowableProjectile {
-    private static final EntityDataAccessor<ItemStack> ITEMSTACK_DATA = SynchedEntityData.defineId(ThrowableProjectile.class, EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> ITEMSTACK_DATA = SynchedEntityData.defineId(MobPlushyEntity.class, EntityDataSerializers.ITEM_STACK);
     private boolean inGround;
     @Nullable
     private BlockState inBlockState;
@@ -123,11 +119,6 @@ public class MobPlushyEntity extends ThrowableProjectile {
 
     protected ItemStack func_213882_k() {
         return this.getEntityData().get(ITEMSTACK_DATA);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-        return ForgeHooks.getEntitySpawnPacket(this);
     }
 
     @Override
@@ -214,7 +205,6 @@ public class MobPlushyEntity extends ThrowableProjectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(ITEMSTACK_DATA, ItemStack.EMPTY); 
-        
+        builder.define(ITEMSTACK_DATA, ItemStack.EMPTY);
     }
 }

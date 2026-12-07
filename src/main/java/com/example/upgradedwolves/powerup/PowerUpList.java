@@ -31,7 +31,7 @@ public class PowerUpList {
         "21:toss_arrow");
     public static final List<String> ScavengerWolfDefault = Arrays.asList(
         "2:flee_health",
-        "2:pick_up_item",
+        "0:pick_up_item",
         "4:enhance_detect",
         "5:enhance_speed",
         "6:enhance_attack",

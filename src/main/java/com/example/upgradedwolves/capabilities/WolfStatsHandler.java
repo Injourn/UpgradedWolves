@@ -76,7 +76,7 @@ public class WolfStatsHandler {
     @SubscribeEvent
     public void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Wolf) {
-            event.addCapability(UpgradedWolves.getId("wolf_stats"), new Provider());            
+            event.addCapability(UpgradedWolves.getId("wolf_stats"), new Provider((Wolf) event.getObject()));
         }
     }
 
@@ -117,10 +117,10 @@ public class WolfStatsHandler {
         }       
         
         private void clearGoals(){
-            for(int i = 0; i < allGoals.size(); i++){
-                currentWolf.goalSelector.removeGoal(allGoals.get(i));
-                allGoals.remove(allGoals.get(i));
+            for(Goal goal : new ArrayList<Goal>(allGoals)){
+                currentWolf.goalSelector.removeGoal(goal);
             }
+            allGoals.clear();
         }
 
         private void resetGoals(){
@@ -352,6 +352,7 @@ public class WolfStatsHandler {
             ropeHolder = null;
             tugOfWarActive = false;
             currentWolf.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            currentWolf.setOrderedToSit(false);
         }
         @Override
         public boolean getTugOfWarStatus() {            
@@ -392,8 +393,6 @@ public class WolfStatsHandler {
                         return;
                 }
                 addPendingGoal(powerUp.priority(),conditionalGoal);
-                allGoals.add(conditionalGoal);
-                
             }
         }
 
@@ -486,9 +485,11 @@ public class WolfStatsHandler {
     public static class Provider implements ICapabilitySerializable<CompoundTag>
     {
         final IWolfStats INSTANCE;
+        final Wolf wolf;
         Capability<IWolfStats> capability = CAPABILITY_WOLF_STATS;
 
-        public Provider(){
+        public Provider(Wolf wolf){
+            this.wolf = wolf;
             INSTANCE = new WolfStats();
         }
 
@@ -506,8 +507,10 @@ public class WolfStatsHandler {
             nbt.putInt("IntelligenceXp", INSTANCE.getXp(WolfStatsEnum.Intelligence));
             nbt.putInt("WolfType",INSTANCE.getWolfType());
             nbt.putInt("WolfFur",INSTANCE.getWolfFur());
-            nbt.put("Personality",PersonalitySerializer.serializeNbt(INSTANCE.getWolfPersonality()));
-            nbt.put("Inventory",INSTANCE.getInventory().serializeNBT());
+            WolfPersonality personality = INSTANCE.getWolfPersonality();
+            if(personality != null)
+                nbt.put("Personality",PersonalitySerializer.serializeNbt(personality));
+            nbt.put("Inventory",INSTANCE.getInventory().serializeNBT(wolf.registryAccess()));
             CompoundTag vec3 = new CompoundTag();
             if(INSTANCE.getRoamPoint() == null){
                 vec3.putBoolean("isNotNull", false);
@@ -536,10 +539,12 @@ public class WolfStatsHandler {
             INSTANCE.addXp(WolfStatsEnum.Intelligence, next.getInt("IntelligenceXp"));
             INSTANCE.setWolfType(next.getInt("WolfType"));
             INSTANCE.setWolffur(next.getInt("WolfFur"));
-            INSTANCE.getInventory().deserializeNBT(next.getCompound("Inventory"));
+            INSTANCE.getInventory().deserializeNBT(wolf.registryAccess(), next.getCompound("Inventory"));
             CompoundTag position = next.getCompound("RoamPosition");
             INSTANCE.setRoamPoint(position.getBoolean("isNotNull") ? new Vec3(position.getDouble("x"),position.getDouble("y"),position.getDouble("z")) : null);
-            INSTANCE.setWolfPersonality(PersonalitySerializer.deserializeNbt(next.getCompound("Personality")));
+            CompoundTag personalityTag = next.getCompound("Personality");
+            if(!personalityTag.isEmpty())
+                INSTANCE.setWolfPersonality(PersonalitySerializer.deserializeNbt(personalityTag));
             INSTANCE.InitLove();
             
         }

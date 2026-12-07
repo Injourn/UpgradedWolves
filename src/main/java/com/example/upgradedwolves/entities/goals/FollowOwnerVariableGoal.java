@@ -56,7 +56,7 @@ public class FollowOwnerVariableGoal extends FollowOwnerGoal{
         } else if (this.tameable.isInSittingPose()) {
            return false;
         } else {
-           return !(this.tameable.distanceToSqr(tameable) <= (double)(this.dist * this.dist));
+           return !(this.tameable.distanceToSqr(tameable.getOwner()) <= (double)(this.dist * this.dist));
         }
      }
 

@@ -209,9 +209,18 @@ tasks.register('fusePackMetadata', Copy) {
     ])
 }
 
+tasks.register('fuseGametestTemplates', Copy) {
+    from file('src/main/resources/data/upgradedwolves/structure')
+    into file('build/classes/java/main/data/upgradedwolves/structure')
+}
+
+// so the dev-time mod file (the directory on the runtime classpath that contains
+// META-INF/mods.toml) also exposes the gametest template structures needed by
+// the gametest server (served from <modfile>/data/<namespace>/... by PathPackResources)
 tasks.named('classes') {
     dependsOn tasks.named('fuseModsToml')
     dependsOn tasks.named('fusePackMetadata')
+    dependsOn tasks.named('fuseGametestTemplates')
 }
 
 // Example for how to get properties into the manifest for reading at runtime.

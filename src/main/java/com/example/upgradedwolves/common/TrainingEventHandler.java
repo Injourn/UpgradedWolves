@@ -50,6 +50,8 @@ public class TrainingEventHandler {
             LogManager.getLogger().info("Deep Bug");
             if(Config.COMMON.wolfType.scavengerWolfEnabled.get()){
                 ITraining handler = TrainingHandler.getHandler(foodItem);
+                if(handler == null)
+                    return;
                 handler.setAttribute(2);
                 if(Thread.currentThread().getName() == "Server thread"){
                     PacketHandler.INSTANCE.send(new TrainingItemMessage(2, event.getPlayer().getId()),PacketDistributor.PLAYER.with((ServerPlayer)event.getPlayer()));
@@ -70,6 +72,8 @@ public class TrainingEventHandler {
                 LogManager.getLogger().info("Killed");
                 if(Config.COMMON.wolfType.fighterWolfEnabled.get()){
                     ITraining handler = TrainingHandler.getHandler(foodItem);
+                    if(handler == null)
+                        return;
                     handler.setAttribute(1);                         
                     if(Thread.currentThread().getName() == "Server thread"){
                         PacketHandler.INSTANCE.send(new TrainingItemMessage(1, player.getId()),PacketDistributor.PLAYER.with((ServerPlayer)player));
@@ -90,6 +94,8 @@ public class TrainingEventHandler {
                 return;
             if(Config.COMMON.wolfType.showWolfEnabled.get()){
                 ITraining handler = TrainingHandler.getHandler(foodItem);
+                if(handler == null)
+                    return;
                 handler.setAttribute(3);
             }
         }

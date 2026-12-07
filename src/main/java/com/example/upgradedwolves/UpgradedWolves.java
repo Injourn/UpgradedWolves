@@ -27,9 +27,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.example.upgradedwolves.capabilities.IWolfStats;
-import com.example.upgradedwolves.capabilities.TrainingHandler;
 import com.example.upgradedwolves.capabilities.WolfStatsHandler;
-import com.example.upgradedwolves.capabilities.TrainingHandler.ITraining;
 import com.example.upgradedwolves.client.ClientHandler;
 import com.example.upgradedwolves.common.DamageHandler;
 import com.example.upgradedwolves.common.TrainingEventHandler;
@@ -87,7 +85,6 @@ public class UpgradedWolves
         PacketHandler.register();
 
         WolfStatsHandler.register();
-        TrainingHandler.register();
         WolfPersonality.addGoals();
     }
 
@@ -124,7 +121,6 @@ public class UpgradedWolves
         @SubscribeEvent
         public void registerCapability(RegisterCapabilitiesEvent event){
             event.register(IWolfStats.class);
-            event.register(ITraining.class);
         }
     }
 
