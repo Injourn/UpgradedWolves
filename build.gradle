@@ -175,7 +175,10 @@ tasks.named('processResources', ProcessResources).configure {
     // the dev-time mod file to be discovered as a valid mod (FML scans the directory that
     // contains META-INF/mods.toml for .class files). Copy the metadata into the compiled
     // classes output so the dev runtime has a single mod file with metadata + implementation.
-    exclude 'META-INF/mods.toml', 'pack.mcmeta'
+    // The gametest template structures are also fused into the compiled classes output
+    // (see fuseGametestTemplates), so they must be excluded here as well to avoid duplicate
+    // entries in the jar.
+    exclude 'META-INF/mods.toml', 'pack.mcmeta', 'data/upgradedwolves/structure/**'
 }
 
 // Fuse the mod metadata into the compiled classes output directory so the dev-time
