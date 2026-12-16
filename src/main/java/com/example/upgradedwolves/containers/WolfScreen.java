@@ -137,16 +137,16 @@ public class WolfScreen extends AbstractContainerScreen<WolfContainer> {
 
     void drawInventoryBackground(GuiGraphicsExtractor graphics){
 
-        //Draw hearts (cap at 10 so high-health wolves don't overflow the GUI edge)
-        int totalHearts = (int)wolf.getHealth();
-        int index = 0;
-        while(totalHearts > 1 && index < 10){
+        //Draw hearts: 10 hearts = the wolf's max health, so the row always tracks actual health
+        // (a fixed 2 HP-per-heart scale hides all damage on high-max-health wolves)
+        float maxHealth = wolf.getMaxHealth();
+        float hearts = maxHealth > 0.0F ? wolf.getHealth() / maxHealth * 10.0F : 0.0F;
+        int fullHearts = (int) hearts;
+        for(int index = 0; index < fullHearts && index < 10; index++){
             graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + 76 + (index * 9), topPos + 14, 29, 182, 9, 9, 256, 256);
-            index++;
-            totalHearts -= 2;
         }
-        if(totalHearts == 1 && index < 10)
-            graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + 76 + (index * 9), topPos + 14, 19, 182, 9, 9, 256, 256);
+        if(fullHearts < 10 && hearts - fullHearts >= 0.5F)
+            graphics.blit(GuiPipeline.TEXTURED, INVENTORY, leftPos + 76 + (fullHearts * 9), topPos + 14, 19, 182, 9, 9, 256, 256);
 
         buildXpBar(graphics, leftPos + 113, topPos + 31, 39, 185, (int)(strNum * 52));
         buildXpBar(graphics, leftPos + 113, topPos + 41, 39, 179, (int)(spdNum * 52));
