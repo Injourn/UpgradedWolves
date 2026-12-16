@@ -1,13 +1,12 @@
 package com.example.upgradedwolves.itemHandler;
 
-import javax.annotation.Nonnull;
+import java.util.function.Predicate;
 
-import com.google.common.base.Predicate;
+import javax.annotation.Nonnull;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.util.Mth;
+import net.minecraft.tags.ItemTags;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
 
@@ -19,7 +18,7 @@ public class WolfItemStackHandler extends ItemStackHandler {
     boolean isDirty = true;
 
     public WolfItemStackHandler(int numberOfSlots){
-        super(Mth.clamp(numberOfSlots, MIN_WOLF_SLOT, MAX_WOLF_SLOT));
+        super(Math.clamp(numberOfSlots, MIN_WOLF_SLOT, MAX_WOLF_SLOT));
         if(numberOfSlots < MIN_WOLF_SLOT || numberOfSlots > MAX_WOLF_SLOT){
             throw new IllegalArgumentException("Invalid number of slots: " + numberOfSlots);
         }
@@ -73,7 +72,7 @@ public class WolfItemStackHandler extends ItemStackHandler {
 
     public int getSword(){
         for(int i = 0; i < getSlots(); i++){
-            if(getStackInSlot(i).getItem() instanceof SwordItem)
+            if(getStackInSlot(i).is(ItemTags.SWORDS))
                 return i;
         }
         return -1;

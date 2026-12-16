@@ -8,7 +8,7 @@ import com.example.upgradedwolves.itemHandler.WolfItemStackHandler;
 import com.example.upgradedwolves.items.MobPlushy;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 
@@ -45,7 +45,9 @@ public class WolfPlayWithPlushGoal extends Goal {
             wolf.setItemInHand(InteractionHand.MAIN_HAND, remaining);
         }
         else{
-            wolf.spawnAtLocation(wolfHeldItem);                    
+            if (wolf.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                wolf.spawnAtLocation(serverLevel, wolfHeldItem);
+            }
             wolf.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         }
         return false;

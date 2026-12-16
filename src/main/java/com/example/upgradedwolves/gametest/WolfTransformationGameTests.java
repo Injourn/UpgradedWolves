@@ -1,5 +1,6 @@
 package com.example.upgradedwolves.gametest;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.example.upgradedwolves.capabilities.IWolfStats;
 import com.example.upgradedwolves.capabilities.WolfStatsEnum;
 import com.example.upgradedwolves.capabilities.WolfStatsHandler;
@@ -9,27 +10,28 @@ import com.example.upgradedwolves.init.ModEntities;
 import com.example.upgradedwolves.itemHandler.WolfToysHandler;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Wolf;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.BlockEvent.BreakEvent;
-import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.fml.config.ConfigTracker;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.gametest.GameTest;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestPrefix;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -46,14 +48,13 @@ import java.nio.file.Path;
  *   <li>Show      (3): interacting with a villager with the food in hand.</li>
  * </ul>
  */
-@GameTestHolder("upgradedwolves")
+@GameTestNamespace("upgradedwolves")
+@GameTestPrefix("wolf")
 public class WolfTransformationGameTests {
 
-    // The dev gametest server never calls ServerLifecycleHooks.handleServerAboutToStart,
-    // so Forge's SERVER config stays unloaded and the entity-tick safety net
-    // (Level.guardEntityTick) throws just before rendering any real failure.
-    // Load the SERVER config once per test run so the safety net can read it
-    // (this is the same call a real dedicated server makes, minus modifiers/events).
+    // Load the SERVER config once per test run so the entity-tick safety net
+    // can read it (this is the same call a real dedicated server makes, minus
+    // modifiers/events).
     private static boolean serverConfigLoaded;
 
     private static void ensureServerConfigsLoaded(GameTestHelper helper) {
@@ -63,7 +64,7 @@ public class WolfTransformationGameTests {
             if (server == null) return;
             Path dir = server.getWorldPath(new LevelResource("serverconfig"));
             if (!Files.isDirectory(dir)) Files.createDirectories(dir);
-            ConfigTracker.INSTANCE.loadConfigs(ModConfig.Type.SERVER, dir);
+            ConfigTracker.loadConfigs(ModConfig.Type.SERVER, dir);
             serverConfigLoaded = true;
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -80,64 +81,64 @@ public class WolfTransformationGameTests {
         return player;
     }
 
-    private static EntityInteract interactWithWolf(Player player, Wolf wolf) {
-        return new EntityInteract(player, InteractionHand.MAIN_HAND, wolf);
+    private static EntityInteractSpecific interactWithWolf(Player player, Wolf wolf) {
+        return new EntityInteractSpecific(player, InteractionHand.MAIN_HAND, wolf, Vec3.ZERO);
     }
 
-    @GameTest(template = "upgradedwolves:gametest_template")
+    @GameTest(structure = "upgradedwolves:gametest_template")
     public void fighterWolfTransformsOnMonsterKill(GameTestHelper helper) {
         ensureServerConfigsLoaded(helper);
         ItemStack food = createFoodStack();
         Player player = makeMockPlayer(helper, food);
 
-        Monster zombie = (Monster) helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 3));
-        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 3));
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(2, 2, 2));
 
         // Kill the zombie with the food in hand -> training attribute 1 (fighter).
-        MinecraftForge.EVENT_BUS.post(
+        LivingDeathEvent.BUS.post(
                 new LivingDeathEvent(zombie, helper.getLevel().damageSources().playerAttack(player)));
 
-        MinecraftForge.EVENT_BUS.post(interactWithWolf(player, wolf));
+        EntityInteractSpecific.BUS.post(interactWithWolf(player, wolf));
 
-        helper.assertValueEqual(WolfStatsHandler.getHandler(wolf).getWolfType(), 1, "fighter wolf type");
+        helper.assertValueEqual(1, WolfStatsHandler.getHandler(wolf).getWolfType(), "wolfType", "fighter wolf type");
         helper.succeed();
     }
 
-    @GameTest(template = "upgradedwolves:gametest_template")
+    @GameTest(structure = "upgradedwolves:gametest_template")
     public void scavengerWolfTransformsOnCoalOreBreak(GameTestHelper helper) {
         ensureServerConfigsLoaded(helper);
         ItemStack food = createFoodStack();
         Player player = makeMockPlayer(helper, food);
 
         helper.setBlock(2, 1, 1, Blocks.COAL_ORE);
-        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(2, 2, 2));
 
         BlockPos rel = new BlockPos(2, 1, 1);
         // Break the ore with the food in hand -> training attribute 2 (scavenger).
-        MinecraftForge.EVENT_BUS.post(
-                new BreakEvent(helper.getLevel(), helper.absolutePos(rel), helper.getBlockState(rel), player));
+        BreakEvent.BUS.post(
+                new BreakEvent(helper.getLevel(), helper.absolutePos(rel), helper.getBlockState(rel), player, Result.DEFAULT));
 
-        MinecraftForge.EVENT_BUS.post(interactWithWolf(player, wolf));
+        EntityInteractSpecific.BUS.post(interactWithWolf(player, wolf));
 
-        helper.assertValueEqual(WolfStatsHandler.getHandler(wolf).getWolfType(), 2, "scavenger wolf type");
+        helper.assertValueEqual(2, WolfStatsHandler.getHandler(wolf).getWolfType(), "wolfType", "scavenger wolf type");
         helper.succeed();
     }
 
-    @GameTest(template = "upgradedwolves:gametest_template")
+    @GameTest(structure = "upgradedwolves:gametest_template")
     public void showWolfTransformsOnVillagerInteraction(GameTestHelper helper) {
         ensureServerConfigsLoaded(helper);
         ItemStack food = createFoodStack();
         Player player = makeMockPlayer(helper, food);
 
-        Villager villager = (Villager) helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 3));
-        Wolf wolf = helper.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(2, 2, 3));
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(2, 2, 2));
 
         // Interact with the villager with the food in hand -> training attribute 3 (show).
-        MinecraftForge.EVENT_BUS.post(new EntityInteract(player, InteractionHand.MAIN_HAND, villager));
+        EntityInteractSpecific.BUS.post(new EntityInteractSpecific(player, InteractionHand.MAIN_HAND, villager, Vec3.ZERO));
 
-        MinecraftForge.EVENT_BUS.post(interactWithWolf(player, wolf));
+        EntityInteractSpecific.BUS.post(interactWithWolf(player, wolf));
 
-        helper.assertValueEqual(WolfStatsHandler.getHandler(wolf).getWolfType(), 3, "show wolf type");
+        helper.assertValueEqual(3, WolfStatsHandler.getHandler(wolf).getWolfType(), "wolfType", "show wolf type");
         helper.succeed();
     }
 
@@ -148,16 +149,16 @@ public class WolfTransformationGameTests {
      * enable the pick-up-item behavior; the throw replicates TennisBall.releaseUsing
      * with a zero charge bonus so the toy is cast at low power.
      */
-    @GameTest(template = "upgradedwolves:gametest_template")
+    @GameTest(structure = "upgradedwolves:gametest_template", maxTicks = 400)
     public void tamedWolfRetrievesThrownTennisBall(GameTestHelper helper) {
         ensureServerConfigsLoaded(helper);
 
         Player player = helper.makeMockServerPlayerInLevel();
 
         // Spawn the wolf with free will intact so the pick-up-item chase goal engages.
-        Wolf wolf = helper.spawn(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Wolf wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(2, 2, 2));
         wolf.setTame(true, false);
-        wolf.setOwnerUUID(player.getUUID());
+        wolf.setOwner(player);
 
         // Scavenger type with enough intelligence to enable the pick-up-item power-up
         // (intelligence level 2); strength 0 -> 3 inventory slots.

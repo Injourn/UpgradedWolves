@@ -4,7 +4,7 @@ import com.example.upgradedwolves.personality.Behavior;
 import com.example.upgradedwolves.personality.CommonActionsController;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class ReciprocalExpression extends Expressions {
     CommonActionsController controller;

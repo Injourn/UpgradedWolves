@@ -1,5 +1,6 @@
 package com.example.upgradedwolves.common;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -26,6 +27,8 @@ import com.example.upgradedwolves.items.MobPlushy;
 
 import org.apache.logging.log4j.LogManager;
 
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
@@ -34,16 +37,15 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.ForgeConfig.Common;
 import net.minecraftforge.common.extensions.IForgeServerPlayer;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -53,18 +55,17 @@ import net.minecraftforge.event.entity.living.LootingLevelEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import net.minecraftforge.network.PacketDistributor;
 
 public class WolfPlayerInteraction {
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void entityInteract(final EntityInteract event){
+    public static void entityInteract(final EntityInteractSpecific event){
         //LogManager.getLogger().info(event.getEntity().toString());
         if(event.getTarget() instanceof Wolf){
             final Wolf wolf = (Wolf) event.getTarget();            
             final IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             if(handler.getTugOfWarStatus()){
                 wolf.setOrderedToSit(false);
                 return;
@@ -108,7 +109,7 @@ public class WolfPlayerInteraction {
                         return;
                     else{
                         handler.setWolfType(item);
-                        handler.setWolffur(wolf.level().random.nextInt(3));
+                        handler.setWolffur(wolf.level().getRandom().nextInt(3));
                         handler.addGoals();
                         handler.handleWolfGoals();
                         foodItem.shrink(1);
@@ -143,50 +144,54 @@ public class WolfPlayerInteraction {
         }
     }
 
-    @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public void onEntitySpawn(MobSpawnEvent event) {
+    public static void onEntitySpawn(MobSpawnEvent.FinalizeSpawn event) {
         if(event.getEntity() instanceof Wolf){                
             Wolf wolf = (Wolf)event.getEntity();
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             wolf.setCanPickUpLoot(true);
             wolf.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(handler.getWolfSpeed());
         }        
     }
 
-    @SubscribeEvent(priority=EventPriority.HIGHEST)
-    public void onStartTracking(PlayerEvent.StartTracking event){        
-        event.getTarget().getCapability(WolfStatsHandler.CAPABILITY_WOLF_STATS).ifPresent(capability -> {
-            Wolf wolf = (Wolf)event.getTarget();
-            PacketHandler.INSTANCE.send(new RenderMessage(wolf.getId(),capability.getWolfType(),WolfStatsHandler.getHandler(wolf).getWolfFur()),PacketDistributor.PLAYER.with((ServerPlayer)event.getEntity()));
-            wolf.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(capability.getWolfSpeed());
+    public static void onStartTracking(PlayerEvent.StartTracking event){        
+        event.getTarget().getCapability(WolfStatsHandler.CAPABILITY_WOLF_STATS, Direction.DOWN).ifPresent(capability -> {
+            if(event.getTarget() instanceof Wolf wolf){
+                PacketHandler.INSTANCE.send(new RenderMessage(wolf.getId(),capability.getWolfType(),WolfStatsHandler.getHandler(wolf).getWolfFur()),PacketDistributor.PLAYER.with((ServerPlayer)event.getEntity()));
+                wolf.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(capability.getWolfSpeed());
+            }
         });
     }
 
-    @SubscribeEvent
-    public void onWolfJump(LivingJumpEvent event){
+    public static void onWolfJump(LivingJumpEvent event){
         if(event.getEntity() instanceof Wolf){
             Wolf wolf = (Wolf)event.getEntity();
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             //Scavenger Wolf Bonus
             handler.addXp(WolfStatsEnum.Speed,(handler.getWolfType() == 2 ? Config.COMMON.wolfLevelling.scavengerWolfSpeedXp.get() : 0));
             PacketHandler.INSTANCE.send(new RenderMessage( wolf.getId(),handler.getWolfType(),handler.getWolfFur()), PacketDistributor.TRACKING_ENTITY.with(wolf));
         }
     }
-    @SubscribeEvent
-    public void onWolfDestroyBlock(LivingDestroyBlockEvent event){
+    public static void onWolfDestroyBlock(LivingDestroyBlockEvent event){
         if(event.getEntity() instanceof Wolf){
             Wolf wolf = (Wolf)event.getEntity();
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             handler.addXp(WolfStatsEnum.Strength,1);
             handler.addXp(WolfStatsEnum.Intelligence,(handler.getWolfType() == 3 ? 2 : 1));
             PacketHandler.INSTANCE.send(new RenderMessage( wolf.getId(),handler.getWolfType(),handler.getWolfFur()), PacketDistributor.TRACKING_ENTITY.with(wolf));
         }
     }
-    @SubscribeEvent
-    public void onWolfPickUp(LivingTickEvent event){        
+    public static void onWolfPickUp(LivingTickEvent event){        
         if(event.getEntity() instanceof Wolf){
             Wolf wolf = (Wolf)event.getEntity();
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             WolfItemStackHandler wolfInventory = handler.getInventory();
 
             Optional<WrappedGoal> optGoal = wolf.goalSelector.getAvailableGoals().stream().filter((goal) -> {
@@ -205,13 +210,14 @@ public class WolfPlayerInteraction {
                 }
             }
 
-            if(wolf.getMainHandItem() != ItemStack.EMPTY && wolf.getOwner() != null && !handler.getTugOfWarStatus() && wolf.getTarget() == null){
+            if(!wolf.getMainHandItem().isEmpty() && wolf.getOwner() != null && !handler.getTugOfWarStatus() && wolf.getTarget() == null){
                 ItemStack wolfHeldItem = wolf.getMainHandItem();
-                if(wolfHeldItem.getItem() instanceof MobPlushy || (wolfHeldItem.getItem() instanceof SwordItem && Thread.currentThread().getName() != "Server thread")){                    
+                if(wolfHeldItem.getItem() instanceof MobPlushy || (wolfHeldItem.is(ItemTags.SWORDS) && Thread.currentThread().getName() != "Server thread")){                    
                     //Nothing happens as this code is left to an entity goal
                 } else if(handler.getWolfType() == WolfType.Fighter.getValue() && handler.getLevel(WolfStatsEnum.Intelligence) > 4){                
                     LogManager.getLogger().info(wolfHeldItem);
-                    wolf.getOwner().spawnAtLocation(wolfHeldItem);                    
+                    if(wolf.level() instanceof ServerLevel serverLevel)
+                        wolf.getOwner().spawnAtLocation(serverLevel, wolfHeldItem);                    
                     wolf.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 }
                 else{                                        
@@ -221,7 +227,8 @@ public class WolfPlayerInteraction {
                         wolf.setItemInHand(InteractionHand.MAIN_HAND, remaining);
                     }
                     else{
-                        wolf.spawnAtLocation(wolfHeldItem);                    
+                        if(wolf.level() instanceof ServerLevel serverLevel)
+                            wolf.spawnAtLocation(serverLevel, wolfHeldItem);                    
                         wolf.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                     }
                 }
@@ -241,11 +248,12 @@ public class WolfPlayerInteraction {
             }
         }
     }
-    @SubscribeEvent
-    public void AddWolfGoals(EntityJoinLevelEvent event){
+    public static void AddWolfGoals(EntityJoinLevelEvent event){
         if(event.getEntity() instanceof Wolf){
             Wolf wolf = (Wolf)event.getEntity();
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+            if(handler == null)
+                return;
             
             FollowOwnerVariableGoal followOwnerVariableGoal = new FollowOwnerVariableGoal(wolf, 1.0D, 10.0F, 2.0F);           
             wolf.goalSelector.addGoal(6, followOwnerVariableGoal);
@@ -253,21 +261,34 @@ public class WolfPlayerInteraction {
                 wolf.goalSelector.addGoal(8, new WolfBiasRoamGoal(wolf, 1.0, 10, 5));
             wolf.goalSelector.addGoal(2, new TugOfWarGaol(wolf));
 
-            handler.getWolfPersonality().setWolfExpressions(wolf);
+            if(handler.getWolfPersonality() != null)
+                handler.getWolfPersonality().setWolfExpressions(wolf);
             
             handler.handleWolfGoals();          
         }
     }
-    @SubscribeEvent
-    public void OnLivingDeath(LivingDeathEvent event){
+    public static void OnLivingDeath(LivingDeathEvent event){
         if(event.getEntity() instanceof Player){
             Player player = (Player)event.getEntity();
             EntityFinder<Wolf> entityFinder = new EntityFinder<Wolf>(player,Wolf.class);
             List<Wolf> wolves = entityFinder.findWithPredicate(10, 10,wolf -> wolf.getOwner() == player);
             //Why?
-            List<ItemStack> playerInventory = Stream.concat(Stream.concat(player.getInventory().armor.stream(), player.getInventory().items.stream()),player.getInventory().offhand.stream()).collect(Collectors.toList());
+            var equipment = player.getInventory().getEquipment();
+            List<ItemStack> playerInventory = Stream.concat(
+                Stream.concat(
+                    Stream.of(
+                        equipment.get(EquipmentSlot.HEAD),
+                        equipment.get(EquipmentSlot.CHEST),
+                        equipment.get(EquipmentSlot.LEGS),
+                        equipment.get(EquipmentSlot.FEET),
+                        equipment.get(EquipmentSlot.OFFHAND)
+                    ),
+                    player.getInventory().getNonEquipmentItems().stream()),
+                Stream.<ItemStack>of()).collect(Collectors.toList());
             for (Wolf wolf : wolves) {
                 IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+                if(handler == null)
+                    continue;
                 if(handler.getRetrievalFlag()){
                     WolfItemStackHandler itemHandler = handler.getInventory();
                     int slotsAvailable = itemHandler.getNumberOfEmptySlots();
@@ -295,14 +316,15 @@ public class WolfPlayerInteraction {
         }
     }
 
-    @SubscribeEvent
-    public void SetLoot(LootingLevelEvent event){
+    public static void SetLoot(LootingLevelEvent event){
         if(event.getDamageSource() != null && (event.getDamageSource().getDirectEntity() instanceof ServerPlayer || event.getDamageSource().getDirectEntity() instanceof Wolf)){
             LivingEntity user = (LivingEntity)event.getDamageSource().getDirectEntity();
             EntityFinder<Wolf> entityFinder = new EntityFinder<Wolf>(user,Wolf.class);
             List<Wolf> wolves = entityFinder.findWithPredicate(10, 10,wolf -> wolf.getOwner() == user);
             for (Wolf wolf : wolves) {
                 IWolfStats handler = WolfStatsHandler.getHandler(wolf);
+                if(handler == null)
+                    continue;
                 if(handler.getLootFlag()){
                     event.setLootingLevel(event.getLootingLevel() + 1);
                 }
@@ -327,4 +349,4 @@ public class WolfPlayerInteraction {
             wolf.goalSelector.removeGoal(optGoal.get().getGoal());
         }
     }
-}
+}

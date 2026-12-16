@@ -8,7 +8,7 @@ import com.example.upgradedwolves.itemHandler.WolfItemStackHandler;
 import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.entity.player.Inventory;
@@ -103,12 +103,12 @@ public class WolfContainer extends AbstractContainerMenu {
         int delta = 18;
         //Player Inventory
         for(int i = 0; i < 27; i++){
-            this.addSlot(new Slot(playerInventory,9 + i,startX + delta * (i % 9),startY + delta * (i/9)));
+            this.addSlot(new Slot(playerInventory,9 + i,startX + delta * (i % 9),startY + delta * (i/9), Slot.Section.INVENTORY));
         }
         
         // Hot bar
         for(int i = 0; i < 9; i++){
-            this.addSlot(new Slot(playerInventory,i,startX + delta * (i % 9),152));
+            this.addSlot(new Slot(playerInventory,i,startX + delta * (i % 9),152, Slot.Section.HOTBAR));
         }
         startY = 63;
         //Wolf Inventory
@@ -122,4 +122,4 @@ public class WolfContainer extends AbstractContainerMenu {
         return true;
     }
     
-}
+}

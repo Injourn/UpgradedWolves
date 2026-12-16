@@ -3,7 +3,7 @@ package com.example.upgradedwolves.powerup;
 import com.example.upgradedwolves.capabilities.IWolfStats;
 import com.example.upgradedwolves.capabilities.WolfStatsEnum;
 
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class EnhanceDetectionPowerUp extends BonusStatPowerUp {
 

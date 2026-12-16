@@ -10,9 +10,9 @@ import com.example.upgradedwolves.capabilities.WolfStatsHandler;
 import org.apache.logging.log4j.LogManager;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.Style;
 import net.minecraft.ChatFormatting;
@@ -34,7 +34,7 @@ public abstract class PowerUp {
     protected String description;
     protected boolean active;
     protected String name;
-    protected net.minecraft.resources.ResourceLocation image;
+    protected net.minecraft.resources.Identifier image;
     protected WolfStatsEnum statType;
     protected int givenLevel;
     protected int defaultPriority;        
@@ -48,7 +48,7 @@ public abstract class PowerUp {
     }
 
     private void initializePowerUp(int levelRequirement, String resourceLocationName,Class<? extends Goal> goal){
-        ResourceLocation resourceLocation = UpgradedWolves.getId("powerups/" + resourceLocationName + ".json");
+        Identifier resourceLocation = UpgradedWolves.getId("powerups/" + resourceLocationName + ".json");
         String powerUpName = resourceLocation.getPath().replace("powerups/", "").replace(".json", "");
         this.name = "powerup." + resourceLocation.getNamespace() + "." + powerUpName + ".name";
         this.description = "powerup." + resourceLocation.getNamespace() + "." + powerUpName + ".description";

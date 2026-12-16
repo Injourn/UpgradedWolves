@@ -11,7 +11,7 @@ import com.example.upgradedwolves.itemHandler.WolfItemStackHandler;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 
 public class ShareItemGoal extends Goal {
@@ -49,7 +49,9 @@ public class ShareItemGoal extends Goal {
     @Override
     public void start() {
         ItemStack stack = handler.getInventory().extractItem(slot, 1, false);
-        target.spawnAtLocation(stack);
+        if (target.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            target.spawnAtLocation(serverLevel, stack);
+        }
         target = null;
     }
 

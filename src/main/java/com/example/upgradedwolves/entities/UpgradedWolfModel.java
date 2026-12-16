@@ -1,17 +1,15 @@
 package com.example.upgradedwolves.entities;
 
-import java.util.ArrayList;
-
-import net.minecraft.client.model.WolfModel;
+import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.client.renderer.entity.state.WolfRenderState;
 
-public class UpgradedWolfModel extends WolfModel<Wolf> {
+public class UpgradedWolfModel extends WolfModel {
     private final ModelPart backPack;
     public UpgradedWolfModel(ModelPart modelPart){
         super(modelPart);
@@ -40,17 +38,9 @@ public class UpgradedWolfModel extends WolfModel<Wolf> {
     }
 
     @Override
-    protected Iterable<ModelPart> bodyParts(){
-        ArrayList<ModelPart> list = new ArrayList<ModelPart>();
-        super.bodyParts().forEach(list::add);
-        list.add(this.backPack);
-        return list;
-    }
-
-    @Override
-    public void prepareMobModel(Wolf entityIn, float limbSwing, float limbSwingAmount, float partialTick) {
-        super.prepareMobModel(entityIn, limbSwing, limbSwingAmount, partialTick);
-        if(entityIn.isInSittingPose()){
+    public void setupAnim(WolfRenderState state) {
+        super.setupAnim(state);
+        if(state.isSitting){
             this.backPack.setPos(0.0F, 18.0F, 0.0F);
             this.backPack.xRot = -((float)Math.PI / 4F);
         } else{
@@ -58,6 +48,6 @@ public class UpgradedWolfModel extends WolfModel<Wolf> {
             this.backPack.xRot = 0;
         }
 
-        this.backPack.zRot = entityIn.getBodyRollAngle(partialTick, -0.16F);
+        this.backPack.zRot = state.getBodyRollAngle(-0.16F);
     }
-}
+}

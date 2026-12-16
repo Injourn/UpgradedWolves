@@ -14,8 +14,8 @@ public class PersonalitySerializer {
     }
 
     public static WolfPersonality deserializeNbt(CompoundTag nbt){
-        WolfPersonality personality = getWolfPersonalityType(nbt.getString("ClassName"));
-        personality.subBehavior = Behavior.values()[nbt.getInt("SubBehavior")];
+        WolfPersonality personality = getWolfPersonalityType(nbt.getStringOr("ClassName", ""));
+        personality.subBehavior = Behavior.values()[nbt.getIntOr("SubBehavior", 0)];
         return personality;
     }
 

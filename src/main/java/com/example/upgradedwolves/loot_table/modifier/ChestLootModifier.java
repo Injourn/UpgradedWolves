@@ -10,12 +10,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -46,7 +46,7 @@ public class ChestLootModifier extends LootModifier
 
     @Nonnull
     @Override
-    protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot,
+    protected @NotNull ObjectArrayList<ItemStack> doApply(LootTable table, ObjectArrayList<ItemStack> generatedLoot,
             LootContext context) {
         // TODO Auto-generated method stub
         for (ChestItem chestItem : chestItems) {
@@ -64,7 +64,6 @@ public class ChestLootModifier extends LootModifier
     }
 
     public static class ChestItem {
-        public IntRange range;
         public Item item;
         public float chance;
         public int quantity;
@@ -90,4 +89,4 @@ public class ChestLootModifier extends LootModifier
 
 
     
-}
+}

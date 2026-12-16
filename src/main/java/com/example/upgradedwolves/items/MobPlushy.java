@@ -1,15 +1,9 @@
 package com.example.upgradedwolves.items;
 
 import com.example.upgradedwolves.UpgradedWolves;
-import com.example.upgradedwolves.entities.plushy.CreeperPlushyModel;
 import com.example.upgradedwolves.entities.plushy.MobPlushyEntity;
-import com.example.upgradedwolves.entities.plushy.SkeletonPlushyModel;
-import com.example.upgradedwolves.entities.plushy.ZombiePlushyModel;
-import com.example.upgradedwolves.init.ModModelLayers;
 import com.example.upgradedwolves.utils.MobPlushyType;
 
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -17,25 +11,24 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.api.distmarker.Dist;
+
 
 public class MobPlushy extends Item {
     public MobPlushyType plushType;
 
-    public MobPlushy(MobPlushyType type) {
-        super(new Item.Properties().stacksTo(1)/*.setISTER(TilePlushyEntity::new)*/);
+    public MobPlushy(MobPlushyType type, Item.Properties properties) {
+        super(properties.stacksTo(1));
         plushType = type;
     }
     
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {        
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {        
         ItemStack itemstack = playerIn.getItemInHand(handIn);
         playerIn.startUsingItem(handIn);              
-        if (!worldIn.isClientSide) {
+        if (!worldIn.isClientSide()) {
             MobPlushyEntity mobPlushyEntity = new MobPlushyEntity(worldIn, playerIn);
             mobPlushyEntity.setItem(itemstack);
             mobPlushyEntity.setOwner(playerIn);
@@ -47,21 +40,9 @@ public class MobPlushy extends Item {
         if (!playerIn.isCreative()) {
             itemstack.shrink(1);
         }
-        return InteractionResultHolder.consume(itemstack);
+        return InteractionResult.CONSUME;
     }
-    @OnlyIn(Dist.CLIENT)
-    public static EntityModel<Entity> getModelByPlushType(MobPlushy plushItem, EntityRendererProvider.Context rendererManager){
-        switch(plushItem.plushType){
-            case ZOMBIE:
-            return new ZombiePlushyModel(rendererManager.bakeLayer(ModModelLayers.ZOMBIE_PLUSH));
-            case SKELETON:
-            return new SkeletonPlushyModel(rendererManager.bakeLayer(ModModelLayers.SKELETON_PLUSH));
-            case CREEPER:
-            return new CreeperPlushyModel(rendererManager.bakeLayer(ModModelLayers.CREEPER_PLUSH));
-        }
-        return null;
-    }
-    public static ResourceLocation getPlushTexture(MobPlushy plushItem){
+    public static Identifier getPlushTexture(MobPlushy plushItem){
         switch(plushItem.plushType){
             case SKELETON:            
             return UpgradedWolves.getId("textures/entity/skeleton_plush.png");

@@ -1,60 +1,56 @@
 package com.example.upgradedwolves.entities.plushy;
 
-import com.example.upgradedwolves.items.MobPlushy;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.EnumMap;
+import java.util.Map;
 
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.culling.Frustum;
+import com.example.upgradedwolves.init.ModModelLayers;
+import com.example.upgradedwolves.items.MobPlushy;
+import com.example.upgradedwolves.utils.MobPlushyType;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
-public class MobPlushyRenderer extends EntityRenderer<MobPlushyEntity> {
-    protected EntityModel<Entity> model;
-    protected EntityRendererProvider.Context providerContext;
+public class MobPlushyRenderer extends EntityRenderer<MobPlushyEntity, MobPlushyRenderState> {
+    private final Map<MobPlushyType, EntityModel<? super MobPlushyRenderState>> models = new EnumMap<>(MobPlushyType.class);
 
     public MobPlushyRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager);
-        providerContext = renderManager;
-    }
-
-    public static int getPackedOverlay(MobPlushyEntity livingEntityIn, float uIn) {
-        return OverlayTexture.pack(OverlayTexture.u(uIn), OverlayTexture.v(false));
-     }
-
-    protected float getOverlayProgress(MobPlushyEntity livingEntityIn, float partialTicks) {
-        return 0.0F;
-     }
-
-    @Override
-    public void render(MobPlushyEntity entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-            MultiBufferSource bufferIn, int packedLightIn) {        
-        MobPlushy plush = (MobPlushy)entityIn.getItem().getItem();
-        model = MobPlushy.getModelByPlushType(plush,providerContext);        
-        matrixStackIn.pushPose();
-        int i = OverlayTexture.NO_OVERLAY;
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entityIn)));
-        model.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, i);
-        matrixStackIn.popPose();
-        super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+        models.put(MobPlushyType.ZOMBIE, new ZombiePlushyModel(renderManager.bakeLayer(ModModelLayers.ZOMBIE_PLUSH)));
+        models.put(MobPlushyType.SKELETON, new SkeletonPlushyModel(renderManager.bakeLayer(ModModelLayers.SKELETON_PLUSH)));
+        models.put(MobPlushyType.CREEPER, new CreeperPlushyModel(renderManager.bakeLayer(ModModelLayers.CREEPER_PLUSH)));
     }
 
     @Override
-    public boolean shouldRender(MobPlushyEntity livingEntityIn, Frustum camera, double camX, double camY,
-            double camZ) {
-        return super.shouldRender(livingEntityIn, camera, camX, camY, camZ);
+    public MobPlushyRenderState createRenderState() {
+        return new MobPlushyRenderState();
     }
 
     @Override
-    public ResourceLocation getTextureLocation(MobPlushyEntity entity) {
-        MobPlushy plush = (MobPlushy)entity.getItem().getItem();
-        return MobPlushy.getPlushTexture(plush);
+    public void extractRenderState(MobPlushyEntity entityIn, MobPlushyRenderState state, float partialTicks) {
+        super.extractRenderState(entityIn, state, partialTicks);
+
+        ItemStack item = entityIn.getItem();
+        if (item != null && !item.isEmpty() && item.getItem() instanceof MobPlushy plush) {
+            state.model = this.models.get(plush.plushType);
+            state.texture = MobPlushy.getPlushTexture(plush);
+        }
     }
-    
-    
-}
+
+    @Override
+    public void submit(MobPlushyRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+            CameraRenderState camera) {
+        super.submit(state, poseStack, submitNodeCollector, camera);
+
+        if (state.model != null && state.texture != null) {
+            state.model.setupAnim(state);
+            submitNodeCollector.submitModel(state.model, state, poseStack, state.model.renderType(state.texture),
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
+    }
+}

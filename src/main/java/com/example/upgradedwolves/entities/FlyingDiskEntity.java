@@ -7,10 +7,11 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -38,7 +39,7 @@ public class FlyingDiskEntity extends WolfChaseableEntity implements IEntityAddi
 
     
     public FlyingDiskEntity(EntityType<? extends FlyingDiskEntity> flyingDiskEntityType, Player playerIn, Level worldIn) {
-        super(flyingDiskEntityType,playerIn,worldIn);
+        super(flyingDiskEntityType, playerIn, worldIn, new ItemStack(WolfToysHandler.FLYING_DISK));
     }
 
 
@@ -57,8 +58,10 @@ public class FlyingDiskEntity extends WolfChaseableEntity implements IEntityAddi
         if(result.getType() == HitResult.Type.BLOCK){
             this.timeOut += flightTime * variant;
             BlockHitResult blockResult = (BlockHitResult)result;
-            if(this.getDeltaMovement().length() > 0.2)
-                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), level().getBlockState(blockResult.getBlockPos()).getBlock().getSoundType(null,null,null,null).getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.3F, (1.0F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.2F) * 0.7F, false);
+            if(this.getDeltaMovement().length() > 0.2) {
+                net.minecraft.world.level.block.sounds.BlockSoundSet soundSet = level().getBlockState(blockResult.getBlockPos()).getSounds(level(), blockResult.getBlockPos(), null);
+                soundSet.placeSound().ifPresent(sound -> this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound.value(), net.minecraft.sounds.SoundSource.BLOCKS, 0.3F, (1.0F + (this.level().getRandom().nextFloat() - this.level().getRandom().nextFloat()) * 0.2F) * 0.7F, false));
+            }
             Vec3 vector3d1 = this.getDeltaMovement();
             if(blockResult.getDirection().getAxis() == Direction.Axis.Y && this.getDeltaMovement().length() < 0.1)
                 super.OnHitBlock(blockResult);
@@ -104,7 +107,7 @@ public class FlyingDiskEntity extends WolfChaseableEntity implements IEntityAddi
                                                                     player.getPosition(1).y + 1.5 - this.getPosition(1).y,
                                                                     player.getPosition(1).z - this.getPosition(1).z)
                                                                     .normalize().scale(.01);
-            this.push(retrieveDirection.x, retrieveDirection.y,retrieveDirection.z);
+            this.push(retrieveDirection);
             if(timeOut++ >= flightTime * variant){
                 fly = false;
                 this.setNoGravity(false);
@@ -131,4 +134,4 @@ public class FlyingDiskEntity extends WolfChaseableEntity implements IEntityAddi
     public void readSpawnData(FriendlyByteBuf additionalData) {
         
     }
-}
+}

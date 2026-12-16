@@ -7,10 +7,12 @@ import com.example.upgradedwolves.personality.WolfPersonality;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.AutoRegisterCapability;
 
+@AutoRegisterCapability
 public interface IWolfStats {
     public void addXp(WolfStatsEnum wolfStats,int amount);
     public int getXp(WolfStatsEnum wolfStats);
@@ -54,4 +56,4 @@ public interface IWolfStats {
     public void setWolffur(int color);
     public void setWolfPersonality(WolfPersonality behavior);
     public WolfPersonality getWolfPersonality();
-}
+}

@@ -9,17 +9,16 @@ import com.example.upgradedwolves.capabilities.WolfType;
 import com.example.upgradedwolves.powerup.PowerUp;
 import com.example.upgradedwolves.powerup.PowerUpList;
 import com.example.upgradedwolves.powerup.PowerUpListBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -37,32 +36,32 @@ public class PowerUpGui {
    private float fade;
    private Font font;
    private CompoundTag nbt;
-   private static ResourceLocation background = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/advancements/backgrounds/stone.png");
-   private static final ResourceLocation POWERUP = UpgradedWolves.getId("gui/wolf_powerup_gui.png");
+   private static Identifier background = Identifier.fromNamespaceAndPath("minecraft", "textures/gui/advancements/backgrounds/stone.png");
+   private static final Identifier POWERUP = UpgradedWolves.getId("gui/wolf_powerup_gui.png");
    public List<PowerUp> powerUps;
    public Wolf wolf;
 
 
-    
+
    public PowerUpGui(Minecraft minecraft,Wolf wolf,CompoundTag nbt) {
-      this.minecraft = minecraft;      
+      this.minecraft = minecraft;
       this.wolf = wolf;
       this.nbt = nbt;
       powerUps = setPowerups();
       font = minecraft.font;
-      
+
    }
 
    private List<PowerUp> setPowerups(){
       try {
-         return PowerUpListBuilder.buildOrRetrieve(WolfType.values()[nbt.getInt("wolfType")]);
+         return PowerUpListBuilder.buildOrRetrieve(WolfType.values()[nbt.getIntOr("wolfType", 0)]);
       } catch (Exception e){
          UpgradedWolves.LOGGER.error(e.getMessage() + e.getStackTrace());
          return null;
       }
    }
 
-   public void drawTabBackground(GuiGraphics guiGraphics) {
+   public void drawTabBackground(GuiGraphicsExtractor guiGraphics) {
       if (!this.centered) {
          this.scrollX = (double)0;
          this.scrollY = (double)0;
@@ -70,34 +69,34 @@ public class PowerUpGui {
       }
 
 
-      guiGraphics.enableScissor(0, 0, 0 + 300, 0 + 200);
-      guiGraphics.pose().pushPose();
-      guiGraphics.pose().translate((float)0, (float)0, 0.0F);
+      // 26.4: scissor coords are transformed by the current pose; clip to the 141x93 power-up
+      // viewport (same bounds drawTooltips hovers over) instead of an oversized 300x200 box
+      guiGraphics.enableScissor(0, 0, 0 + 141, 0 + 93);
+      guiGraphics.pose().pushMatrix();
       int i = Mth.floor(this.scrollX);
       int j = Mth.floor(this.scrollY);
       int k = i % 16;
-      int l = j % 16;   
+      int l = j % 16;
 
       // RenderSystem.setShaderTexture(0,background);
 
       for(int i1 = -1; i1 <= 15; ++i1) {
          for(int j1 = -1; j1 <= 8; ++j1) {
-            guiGraphics.blit(background, k + 16 * i1, l + 16 * j1, 0.0F, 0.0F, 16, 16, 16, 16);
+            guiGraphics.blit(GuiPipeline.TEXTURED, background, k + 16 * i1, l + 16 * j1, 0.0F, 0.0F, 16, 16, 16, 16);
          }
       }
 
       // RenderSystem.setShaderTexture(0,POWERUP);
-      
+
       displayPowerUps(guiGraphics,i,j);
-      
-      guiGraphics.pose().popPose();
+
+      guiGraphics.pose().popMatrix();
       guiGraphics.disableScissor();
    }
-  
-   public void drawTabTooltips(GuiGraphics graphics, int mouseX, int mouseY, int width, int height,PowerUp powerUp) {
-      graphics.pose().pushPose();
-      graphics.pose().translate(0.0F, 0.0F, 200.0F);
-      graphics.fill(0, 0, 234, 113, Mth.floor(this.fade * 255.0F) << 24);
+
+   public void drawTabTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int width, int height,PowerUp powerUp) {
+      graphics.pose().pushMatrix();
+      graphics.fill(0, 0, 234, 113, Math.round(this.fade * 255.0F) << 24);
       boolean flag = false;
       ArrayList<Component> textBoxInfo = new ArrayList<Component>();
       Style redStyle = Style.EMPTY.withColor(TextColor.fromLegacyFormat(ChatFormatting.RED)).withItalic(true);
@@ -114,27 +113,27 @@ public class PowerUpGui {
          textBoxInfo.add(Component.literal("???").setStyle(Style.EMPTY.withItalic(true)));
          textBoxInfo.add(Component.translatable("powerup.required.level",powerUp.levelType().toString(),powerUp.requiredLevel()).setStyle(redStyle));
       }
-      graphics.renderComponentTooltip(font, textBoxInfo, mouseX, mouseY);
+      graphics.renderComponentTooltip(font, textBoxInfo, mouseX, mouseY, ItemStack.EMPTY);
       // this.minecraft.screen.renderWithTooltip(graphics, mouseY, mouseX, mouseY);//(graphics, textBoxInfo,);
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
       if (flag) {
-         this.fade = Mth.clamp(this.fade + 0.02F, 0.0F, 0.3F);
+         this.fade = Math.clamp(this.fade + 0.02F, 0.0F, 0.3F);
       } else {
-         this.fade = Mth.clamp(this.fade - 0.04F, 0.0F, 1.0F);
+         this.fade = Math.clamp(this.fade - 0.04F, 0.0F, 1.0F);
       }
 
    }
    public void dragSelectedGui(double dragX, double dragY) {
       if (this.maxX - this.minX > 141) {
-         this.scrollX = Mth.clamp(this.scrollX + dragX, (double)(-(this.maxX - 141)), 0.0D);
+         this.scrollX = Math.clamp(this.scrollX + dragX, (double)(-(this.maxX - 141)), 0.0D);
       }
 
       if (this.maxY - this.minY > 93) {
-         this.scrollY = Mth.clamp(this.scrollY + dragY, (double)(-(this.maxY - 93)), 0.0D);
+         this.scrollY = Math.clamp(this.scrollY + dragY, (double)(-(this.maxY - 93)), 0.0D);
       }
    }
 
-   public void drawTooltips(GuiGraphics graphics, int mouseX, int mouseY, int width, int height,int xOffset, int yOffset) {
+   public void drawTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int width, int height,int xOffset, int yOffset) {
       if(xOffset < mouseX && mouseX < xOffset + 141 && yOffset < mouseY && mouseY < yOffset + 93){
          for(int i = 0; i < powerUps.size(); i++){
             int x = 30 * (i % 4) + 13 + Mth.floor(this.scrollX) + xOffset;
@@ -146,7 +145,7 @@ public class PowerUpGui {
       }
    }
 
-   private void displayPowerUps(GuiGraphics graphics,int xOffset,int yOffset){
+   private void displayPowerUps(GuiGraphicsExtractor graphics,int xOffset,int yOffset){
       for(int i = 0; i < powerUps.size(); i++){
          int x = 30 * (i % 4) + 13;
          int y = 7 * i + 3;
@@ -159,31 +158,31 @@ public class PowerUpGui {
             }
          }
          if(levelDistance(powerUp) < 3)
-            graphics.blit(POWERUP, x + xOffset + 4, y + yOffset + 5, powerUp.uLocation, powerUp.vLocation, 16, 16);
-         
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x + xOffset + 4, y + yOffset + 5, powerUp.uLocation, powerUp.vLocation, 16, 16, 256, 256);
+
       }
    }
 
-   private void displayIcon(GuiGraphics graphics,int id,int x,int y){
+   private void displayIcon(GuiGraphicsExtractor graphics,int id,int x,int y){
       //Too lazy to learn the delegate equivalent of JAVA this'll do
       switch(id){
          case 0:
-            graphics.blit(POWERUP, x, y, 0, 178, 25, 25);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x, y, 0, 178, 25, 25, 256, 256);
          break;
          case 1:
-            graphics.blit(POWERUP, x - 1, y, 25, 178, 26, 26);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x - 1, y, 25, 178, 26, 26, 256, 256);
          break;
          case 2:
-            graphics.blit(POWERUP, x, y, 52, 178, 26, 26);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x, y, 52, 178, 26, 26, 256, 256);
          break;
          case 3:
-            graphics.blit(POWERUP, x, y, 0, 204, 25, 25);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x, y, 0, 204, 25, 25, 256, 256);
          break;
          case 4:
-            graphics.blit(POWERUP, x - 1, y, 25, 204, 26, 26);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x - 1, y, 25, 204, 26, 26, 256, 256);
          break;
          case 5:
-            graphics.blit(POWERUP, x, y, 52, 204, 26, 26);
+            graphics.blit(GuiPipeline.TEXTURED, POWERUP, x, y, 52, 204, 26, 26, 256, 256);
          break;
       }
    }
@@ -195,13 +194,13 @@ public class PowerUpGui {
    private int getNbtData(WolfStatsEnum statType){
       switch(statType){
          case Speed:
-            return nbt.getInt("spdLevel");
+            return nbt.getIntOr("spdLevel", 0);
          case Strength:
-            return nbt.getInt("strLevel");
+            return nbt.getIntOr("strLevel", 0);
          case Intelligence:
-            return nbt.getInt("intLevel");
+            return nbt.getIntOr("intLevel", 0);
          default:
             return Integer.MAX_VALUE;
       }
    }
-}
+}

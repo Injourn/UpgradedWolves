@@ -14,7 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
@@ -29,12 +29,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraft.Util;
+
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraftforge.api.distmarker.Dist;
 
 public class MobPlushyEntity extends ThrowableProjectile {
     private static final EntityDataAccessor<ItemStack> ITEMSTACK_DATA = SynchedEntityData.defineId(MobPlushyEntity.class, EntityDataSerializers.ITEM_STACK);
@@ -48,7 +47,8 @@ public class MobPlushyEntity extends ThrowableProjectile {
     }
 
     public MobPlushyEntity(Level worldIn, LivingEntity throwerIn) {
-        super(ModEntities.mobPlushyEntityType, throwerIn, worldIn);
+        super(ModEntities.mobPlushyEntityType, throwerIn.getX(), throwerIn.getEyeY() - 0.1F, throwerIn.getZ(), worldIn);
+        this.setOwner(throwerIn);
     }
 
     public MobPlushyEntity(Level worldIn, double x, double y, double z) {
@@ -84,7 +84,7 @@ public class MobPlushyEntity extends ThrowableProjectile {
 
     @Override
     public void playerTouch(Player entityIn) {        
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean flag = this.getOwner().getUUID() == entityIn.getUUID() && tickCount > 20;
             if (flag) {                
                 if(!entityIn.isCreative() && !entityIn.addItem(getItem()))
@@ -93,7 +93,7 @@ public class MobPlushyEntity extends ThrowableProjectile {
     
             if (flag) {                
                 entityIn.take(this, 1);
-                this.kill();
+                this.discard();
             }
     
         }
@@ -101,7 +101,7 @@ public class MobPlushyEntity extends ThrowableProjectile {
 
     public void onCollideWithWolf(Wolf wolf){
         wolf.setItemInHand(InteractionHand.MAIN_HAND, getItem());
-        this.kill(); 
+        this.discard(); 
     }
 
     protected List<MobPlushy> plushTypes(){
@@ -124,7 +124,7 @@ public class MobPlushyEntity extends ThrowableProjectile {
     @Override
     public void tick() {
         if(getItem() == null)
-            this.kill();
+            this.discard();
         super.tick();
         Vec3 blockpos = this.getPosition(1);
         BlockState blockstate = this.level().getBlockState(BlockPos.containing(blockpos));
@@ -182,25 +182,24 @@ public class MobPlushyEntity extends ThrowableProjectile {
   
     }
 
-    @OnlyIn(Dist.CLIENT)
     public boolean isInRangeToRender3d(double x, double y, double z) {
         return super.shouldRender(x, y, z);
         //return true;
     }
 
-    public void writeAdditional(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
         ItemStack itemstack = this.func_213882_k();
         if (!itemstack.isEmpty()) {
-           compound.put("Item", itemstack.save(this.registryAccess(), new CompoundTag()));
+           output.store("Item", ItemStack.CODEC, itemstack);
         }
-  
     }
   
-    public void readAdditional(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        ItemStack itemstack = ItemStack.parseOptional(this.registryAccess(), compound.getCompound("Item"));
-        this.setItem(itemstack);
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read("Item", ItemStack.CODEC).ifPresent(this::setItem);
     }
 
     @Override

@@ -16,23 +16,20 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific;
 import net.minecraftforge.event.level.BlockEvent.BreakEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 public class TrainingEventHandler {
-    @SubscribeEvent
-    public void BlockBreak(BreakEvent event){        
+    public static void BlockBreak(BreakEvent event){        
         LogManager.getLogger().info("Block Broken" + event.getState().getBlock());
         ItemStack foodItem = getFoodStack(event.getPlayer());
         Block block = event.getState().getBlock();
@@ -43,7 +40,7 @@ public class TrainingEventHandler {
         //     ITraining handler = TrainingHandler.getHandler(foodItem);
         //     handler.setAttribute(3);
         //     if(Thread.currentThread().getName() == "Server thread"){                
-        //         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)event.getPlayer()), new TrainingItemMessage(3, event.getPlayer()getId()));
+        //         PacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)event.getPlayer()), new TrainingItemMessage(3, event.getPlayer().getId()));
         //     }
         // }
         else if(block instanceof DropExperienceBlock){
@@ -60,11 +57,9 @@ public class TrainingEventHandler {
         }
     }
 
-    @SubscribeEvent
-    public void MobKill(LivingDeathEvent event){
+    public static void MobKill(LivingDeathEvent event){
         
-        if(event.getSource().getDirectEntity() instanceof Player){
-            Player player = (Player)event.getSource().getDirectEntity();
+        if(event.getSource().getDirectEntity() instanceof Player player){
             ItemStack foodItem = getFoodStack(player);
             if(foodItem == null)
                 return;
@@ -83,8 +78,7 @@ public class TrainingEventHandler {
         }
     }
     
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void VillagerInteract(EntityInteract event){
+    public static void VillagerInteract(EntityInteractSpecific event){
         
         if(event.getTarget() instanceof Villager){
             LogManager.getLogger().info("Spoke");
@@ -127,7 +121,7 @@ public class TrainingEventHandler {
             if(goal != null){
                 goal.setEndPoint(wolf.getPosition(0));
             }
-            entity.kill();
+            entity.discard();
         }
     }
 }

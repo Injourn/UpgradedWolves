@@ -9,10 +9,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.Level;
@@ -21,13 +21,13 @@ public class TennisBall extends Item {
 
     static private final int TENNIS_BALL_STACK_SIZE = 8;
 
-    public TennisBall() {
-        super(new Item.Properties().stacksTo(TENNIS_BALL_STACK_SIZE));
+    public TennisBall(Item.Properties properties) {
+        super(properties.stacksTo(TENNIS_BALL_STACK_SIZE));
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPEAR;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.SPEAR;
     }
 
     @Override
@@ -36,19 +36,19 @@ public class TennisBall extends Item {
     }
     
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {        
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {        
         ItemStack itemstack = playerIn.getItemInHand(handIn);
         playerIn.startUsingItem(handIn);
-        return InteractionResultHolder.consume(itemstack);
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
         Player playerIn = (Player)entityLiving;
         int time = getUseDuration(stack, playerIn) - timeLeft;
         float bonus = Math.max(0,Math.min(15,time/3)) / 10.0F;
-        worldIn.playSound((Player)null, playerIn.getX(), playerIn.getY(), playerIn.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (worldIn.random.nextFloat() * 0.4F + 0.8F));
-        if (!worldIn.isClientSide) {
+        worldIn.playSound((Player)null, playerIn.getX(), playerIn.getY(), playerIn.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (worldIn.getRandom().nextFloat() * 0.4F + 0.8F));
+        if (!worldIn.isClientSide()) {
             TennisBallEntity tennisBallEntity = new TennisBallEntity(ModEntities.tennisBallEntityType,playerIn,worldIn);
             //tennisBallEntity.setItem(stack);
             tennisBallEntity.setOwner(playerIn);
@@ -60,5 +60,6 @@ public class TennisBall extends Item {
         if (!playerIn.isCreative()) {
             stack.shrink(1);
         }
+        return true;
     }
 }

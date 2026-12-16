@@ -1,7 +1,7 @@
 package com.example.upgradedwolves.entities.goals;
 
 import net.minecraft.world.entity.ai.util.LandRandomPos;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.phys.Vec3;
 
 import com.example.upgradedwolves.capabilities.WolfStatsHandler;
@@ -25,7 +25,7 @@ public class WolfBiasRoamGoal extends WaterAvoidingRandomStrollGoal {
         if(mob instanceof Wolf){
             bias = WolfStatsHandler.getHandler((Wolf)mob).getRoamPoint();
         }
-        if (this.mob.isInWaterOrBubble()) {
+        if (this.mob.isInWater()) {
             Vec3 vector3d = LandRandomPos.getPos(this.mob, 15, 7);
             return vector3d == null ? super.getPosition() : vector3d;
         }

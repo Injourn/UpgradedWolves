@@ -1,0 +1,5 @@
+// 26.4	2026-12-15T21:12:47.080976925	Registries for Game Tests: upgradedwolves world
+cf01b10588d9301abbe2f1a02862d7f3be81eac6 data/upgradedwolves/test_instance/wolf/fighter_wolf_transforms_on_monster_kill.json
+59f5c6fc34794aa21102e26afd01569da08fb9f3 data/upgradedwolves/test_instance/wolf/scavenger_wolf_transforms_on_coal_ore_break.json
+448d61914d83c43312dfeef32457fd16a7b34c97 data/upgradedwolves/test_instance/wolf/show_wolf_transforms_on_villager_interaction.json
+4ea06f8509b2ed8ac3dddbbbc2142fd454bcb29a data/upgradedwolves/test_instance/wolf/tamed_wolf_retrieves_thrown_tennis_ball.json

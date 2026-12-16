@@ -8,7 +8,7 @@ import com.example.upgradedwolves.utils.RandomRangeTimer;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class AggressiveFollowExpression extends Expressions {
     protected RandomRangeTimer whine;

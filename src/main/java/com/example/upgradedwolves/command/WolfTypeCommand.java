@@ -11,12 +11,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraftforge.network.PacketDistributor;
 
 public class WolfTypeCommand {
@@ -37,7 +38,7 @@ public class WolfTypeCommand {
         }
 
         dispatcher.register(Commands.literal(COMMAND_KEY)
-        .requires(user -> user.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(requiredArguementBuilder));
     }
 
@@ -48,13 +49,13 @@ public class WolfTypeCommand {
                 IWolfStats handler = WolfStatsHandler.getHandler(wolf);
                 WolfType type = WolfType.values()[wolfType];
                 handler.setWolfType(wolfType);
-                handler.setWolffur(wolf.level().random.nextInt(3));
+                handler.setWolffur(wolf.level().getRandom().nextInt(3));
                 handler.addGoals();
                 handler.handleWolfGoals();
                 if(Thread.currentThread().getName() == "Server thread")
                             PacketHandler.INSTANCE.send(new RenderMessage(wolf.getId(),WolfStatsHandler.getHandler(wolf).getWolfType(),handler.getWolfFur()),PacketDistributor.TRACKING_ENTITY.with(wolf));
                 if(source.getEntity() != null){
-                    source.getEntity().sendSystemMessage(Component.translatable("command.set_wolf_type_success",wolf.getName(),type.toString()));
+                    source.sendSystemMessage(Component.translatable("command.set_wolf_type_success",wolf.getName(),type.toString()));
                 }
             }
         }

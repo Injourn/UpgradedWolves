@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "upgradedwolves:wolf/tamed_wolf_retrieves_thrown_tennis_ball",
+  "max_ticks": 400,
+  "structure": "upgradedwolves:gametest_template"
+}

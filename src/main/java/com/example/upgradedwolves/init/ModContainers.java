@@ -4,7 +4,7 @@ import com.example.upgradedwolves.containers.WolfContainer;
 
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLModContainer;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegisterEvent;
@@ -18,4 +18,4 @@ public class ModContainers {
             helper.register("wolf_container",WOLF_CONTAINER);
         });
     }
-}
+}

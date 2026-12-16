@@ -1,19 +1,18 @@
 package com.example.upgradedwolves.network.message;
 
-import java.util.Random;
-
-import net.minecraft.client.Minecraft;
+import com.example.upgradedwolves.client.ClientMessageHandler;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.fml.loading.FMLLoader;
 
 public class CreateParticleForMobMessage implements IMessage<CreateParticleForMobMessage> {
-    protected int entityId;
-    protected ParticleOptions particleData;
-    protected int count;
+    public int entityId;
+    public ParticleOptions particleData;
+    public int count;
 
     public CreateParticleForMobMessage(){
         entityId = 0;
@@ -46,13 +45,13 @@ public class CreateParticleForMobMessage implements IMessage<CreateParticleForMo
     @Override
     public CreateParticleForMobMessage handle(CreateParticleForMobMessage message, CustomPayloadEvent.Context context) {
         context.enqueueWork(() -> {
-            Minecraft mc = Minecraft.getInstance();
-            Entity entity = (Entity)mc.level.getEntity(message.entityId);
-            Random r = new Random();
-
-            for(int i = 0; i < message.count; i++)
-                mc.level.addParticle(message.particleData, false, entity.getPosition(1).x + r.nextDouble(), entity.getPosition(1).y + r.nextDouble(), entity.getPosition(1).z + r.nextDouble(), r.nextDouble()/5, r.nextDouble()/5, r.nextDouble()/5);
+            // Client logic lives in ClientMessageHandler so this class stays loadable
+            // on the server (the encoder needs it) without tripping the dist cleaner.
+            if (FMLLoader.getDist() == Dist.CLIENT) {
+                ClientMessageHandler.handle(message);
+            }
         });
+        context.setPacketHandled(true);
         return message;
     }
 

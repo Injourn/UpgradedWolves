@@ -6,18 +6,18 @@ import com.example.upgradedwolves.capabilities.IWolfStats;
 import com.example.upgradedwolves.capabilities.WolfStatsEnum;
 import com.example.upgradedwolves.capabilities.WolfStatsHandler;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class LevelCommand {
     static final String COMMAND_KEY = "setWolfLevel";
@@ -32,12 +32,12 @@ public class LevelCommand {
         for(WolfStatsEnum wse : WolfStatsEnum.values()){
             requiredArguementBuilder.then(
                 Commands.literal(wse.getName())
-                .then(Commands.argument(ARG_3_NAME,IntegerArgumentType.integer(0))
+                .then(Commands.argument(ARG_3_NAME,IntegerArgument.integer(0))
                     .executes(commandContext -> {return setWolfLevel(
                         commandContext.getSource(),
                         EntityArgument.getEntities(commandContext, ARG_1_NAME), 
                         wse.getName(), 
-                        IntegerArgumentType.getInteger(commandContext, ARG_3_NAME));}
+                        IntegerArgument.getInteger(commandContext, ARG_3_NAME));}
                         
                     )
                 )
@@ -45,7 +45,7 @@ public class LevelCommand {
         }
 
         dispatcher.register(Commands.literal(COMMAND_KEY)
-        .requires(user -> user.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
         .then(requiredArguementBuilder));
     }
 
@@ -57,7 +57,7 @@ public class LevelCommand {
                 WolfStatsEnum stat = WolfStatsEnum.valueOf(wolfStat);
                 handler.setLevel(stat, value);
                 if(source.getEntity() != null){
-                    source.getEntity().sendSystemMessage(Component.translatable("command.set_wolf_level_success",wolf.getName(),wolfStat,value));
+                    source.sendSystemMessage(Component.translatable("command.set_wolf_level_success",wolf.getName(),wolfStat,value));
                 }
             }
         }

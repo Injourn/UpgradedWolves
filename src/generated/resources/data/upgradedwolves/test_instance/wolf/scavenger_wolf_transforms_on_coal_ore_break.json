@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "upgradedwolves:wolf/scavenger_wolf_transforms_on_coal_ore_break",
+  "max_ticks": 100,
+  "structure": "upgradedwolves:gametest_template"
+}

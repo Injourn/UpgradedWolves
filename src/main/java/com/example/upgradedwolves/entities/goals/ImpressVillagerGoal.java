@@ -10,10 +10,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.npc.AbstractVillager;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.server.level.ServerLevel;
 
 public class ImpressVillagerGoal extends CoolDownGoal {
@@ -31,7 +31,7 @@ public class ImpressVillagerGoal extends CoolDownGoal {
     public final EntityFinder<AbstractVillager> entityFinder;
     public AbstractVillager target;
     int jumpTime;
-    private static final Map<VillagerProfession, ResourceKey<LootTable>> GIFTS = Util.make(Maps.newHashMap(), (giftMap) -> {
+    private static final Map<ResourceKey<VillagerProfession>, ResourceKey<LootTable>> GIFTS = Util.make(Maps.newHashMap(), (giftMap) -> {
         giftMap.put(VillagerProfession.ARMORER, BuiltInLootTables.ARMORER_GIFT);
         giftMap.put(VillagerProfession.BUTCHER, BuiltInLootTables.BUTCHER_GIFT);
         giftMap.put(VillagerProfession.CARTOGRAPHER, BuiltInLootTables.CARTOGRAPHER_GIFT);
@@ -82,8 +82,10 @@ public class ImpressVillagerGoal extends CoolDownGoal {
 
     private void giveItemToWolf(){
         List<ItemStack> stack = getItem(target);
-        for (ItemStack itemStack : stack) {
-            wolf.spawnAtLocation(itemStack);
+        if (wolf.level() instanceof ServerLevel serverLevel) {
+            for (ItemStack itemStack : stack) {
+                wolf.spawnAtLocation(serverLevel, itemStack);
+            }
         }
     }
 
@@ -93,8 +95,8 @@ public class ImpressVillagerGoal extends CoolDownGoal {
         } else {
             if(villagerEntity instanceof Villager){
                 Villager villager = (Villager)villagerEntity;
-                VillagerProfession villagerprofession = villager.getVillagerData().getProfession();
-                if (GIFTS.containsKey(villagerprofession)) {
+                ResourceKey<VillagerProfession> villagerprofession = villager.getVillagerData().profession().unwrapKey().orElse(null);
+                if (villagerprofession != null && GIFTS.containsKey(villagerprofession)) {
                     LootTable loottable = villager.level().getServer().reloadableRegistries().getLootTable(GIFTS.get(villagerprofession));
                     LootParams.Builder lootcontext$builder = (new LootParams.Builder((ServerLevel)villager.level())).withParameter(LootContextParams.ORIGIN, villager.getPosition(1)).withParameter(LootContextParams.THIS_ENTITY, villager).withLuck(villager.getRandom().nextFloat());
                     return loottable.getRandomItems(lootcontext$builder.create(LootContextParamSets.GIFT));

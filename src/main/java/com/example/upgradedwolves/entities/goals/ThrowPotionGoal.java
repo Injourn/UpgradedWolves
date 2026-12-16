@@ -11,9 +11,9 @@ import com.example.upgradedwolves.itemHandler.WolfItemStackHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import java.util.ArrayList;
 
 import net.minecraft.core.Holder;
@@ -100,8 +100,7 @@ public class ThrowPotionGoal extends Goal {
         double d2 = target.getZ() + vector3d.z - wolf.getZ();
         float f = Mth.sqrt((float)(d0 * d0 + d2 * d2));
 
-        ThrownPotion potionentity = new ThrownPotion(wolf.level(), wolf);
-        potionentity.setItem(potionStack);
+        ThrownSplashPotion potionentity = new ThrownSplashPotion(wolf.level(), wolf, potionStack);
         potionentity.setXRot(potionentity.getXRot() - 20.0F);
         potionentity.shoot(d0, d1 + (double)(f * 0.2F), d2, 0.75F, 8.0F);
         if (!wolf.isSilent()) {

@@ -3,7 +3,7 @@ package com.example.upgradedwolves.containers;
 import com.example.upgradedwolves.itemHandler.WolfItemStackHandler;
 
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;

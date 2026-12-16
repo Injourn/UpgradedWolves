@@ -7,8 +7,9 @@ import com.example.upgradedwolves.entities.utilities.AbilityEnhancer;
 import com.example.upgradedwolves.entities.utilities.EntityFinder;
 
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Wolf;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.damagesource.DamageSource;
@@ -46,18 +47,23 @@ public class ArrowInterceptGoal extends CoolDownGoal {
         startCoolDown();
         if(randomChancePercentage(50)){
             if(arrow.getOwner() != null) {
-                wolf.hurt(arrow.getOwner().damageSources().arrow(arrow, arrow.getOwner()), (float)arrow.getBaseDamage());
+                // AbstractArrow no longer exposes its base damage; use the vanilla default.
+                wolf.hurt(arrow.getOwner().damageSources().arrow(arrow, arrow.getOwner()), 2.0F);
             }
         }
         if(randomChancePercentage(25)){
-            wolf.spawnAtLocation(new ItemStack(Items.ARROW));
+            if (wolf.level() instanceof ServerLevel serverLevel) {
+                wolf.spawnAtLocation(serverLevel, new ItemStack(Items.ARROW));
+            }
         }
         teleportToLocation(arrow.getX(), arrow.getY(), arrow.getZ());
-        arrow.kill();
+        if (wolf.level() instanceof ServerLevel serverLevel) {
+            arrow.kill(serverLevel);
+        }
     }
 
     private void teleportToLocation(double x, double y, double z) {       
-        this.wolf.lerpTo((double)x + 0.5D, (double)y, (double)z + 0.5D, this.wolf.getYRot(), this.wolf.getXRot(),1);
+        this.wolf.teleportTo((double)x + 0.5D, (double)y, (double)z + 0.5D);
         wolf.getNavigation().stop();                
     }
     

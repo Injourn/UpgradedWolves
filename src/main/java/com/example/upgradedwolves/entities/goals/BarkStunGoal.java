@@ -12,9 +12,8 @@ import com.example.upgradedwolves.network.message.CreateParticleForMobMessage;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 
 public class BarkStunGoal extends CoolDownGoal {
     protected final EntityFinder<Monster> entityFinder;
@@ -45,7 +44,9 @@ public class BarkStunGoal extends CoolDownGoal {
 
     @Override
     public void start() {
-        wof.playSound(SoundEvents.WOLF_AMBIENT, 20, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.02F + .7F);        
+        // The WOLF_AMBIENT sound event was removed in MC 26.4; the ambient sound
+        // variant system plays the wolf's bark instead.
+        wof.playAmbientSound();
         for (Monster mobEntity : enemies) {
             mobEntity.setNoAi(true);
             PacketHandler.INSTANCE.send(new CreateParticleForMobMessage(mobEntity.getId(),ParticleTypes.FLAME,10),PacketDistributor.TRACKING_ENTITY.with(mobEntity));

@@ -3,7 +3,7 @@ package com.example.upgradedwolves.items.GoldenBone;
 import com.example.upgradedwolves.UpgradedWolves;
 import com.example.upgradedwolves.capabilities.IWolfStats;
 
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Style;
 
 public class EnchantedGoldenBone extends GoldenBoneAbstract {
 
-    public EnchantedGoldenBone() {
-        super(new Item.Properties());
+    public EnchantedGoldenBone(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

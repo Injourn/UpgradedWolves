@@ -9,24 +9,33 @@ import com.example.upgradedwolves.items.GoldenBone.EnchantedGoldenBone;
 import com.example.upgradedwolves.items.GoldenBone.GoldenBone;
 import com.example.upgradedwolves.utils.MobPlushyType;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegisterEvent;
 
 
 public class WolfToysHandler {
 
-    public static TennisBall TENNIS_BALL = new TennisBall();
-    public static FlyingDisk FLYING_DISK = new FlyingDisk();
-    public static GoldenBone GOLDEN_BONE = new GoldenBone();
-    public static EnchantedGoldenBone ENCHANTED_GOLDEN_BONE = new EnchantedGoldenBone();
-    public static TugOfWarRopeItem TUF_OF_WAR_ROPE = new TugOfWarRopeItem();
-    public static MobPlushy ZOMBIE_PLUSHY = new MobPlushy(MobPlushyType.ZOMBIE);
-    public static MobPlushy SKELETON_PLUSHY = new MobPlushy(MobPlushyType.SKELETON);
-    public static MobPlushy CREEPER_PLUSHY = new MobPlushy(MobPlushyType.CREEPER);
+    public static TennisBall TENNIS_BALL = new TennisBall(itemProps("tennis_ball"));
+    public static FlyingDisk FLYING_DISK = new FlyingDisk(itemProps("flying_disk"));
+    public static GoldenBone GOLDEN_BONE = new GoldenBone(itemProps("golden_bone"));
+    public static EnchantedGoldenBone ENCHANTED_GOLDEN_BONE = new EnchantedGoldenBone(itemProps("enchanted_golden_bone"));
+    public static TugOfWarRopeItem TUF_OF_WAR_ROPE = new TugOfWarRopeItem(itemProps("tug_of_war_rope"));
+    public static MobPlushy ZOMBIE_PLUSHY = new MobPlushy(MobPlushyType.ZOMBIE, itemProps("zombie_plush"));
+    public static MobPlushy SKELETON_PLUSHY = new MobPlushy(MobPlushyType.SKELETON, itemProps("skeleton_plush"));
+    public static MobPlushy CREEPER_PLUSHY = new MobPlushy(MobPlushyType.CREEPER, itemProps("creeper_plush"));
+
+    // 26.4 requires every Item to carry its registry id on its Properties at
+    // construction time (Item.<init> resolves the description id + data-component
+    // initializer from it). The id must match the one used in registerItems below.
+    private static Item.Properties itemProps(String path) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, UpgradedWolves.getId(path)));
+    }
 
     @SubscribeEvent
     public static void registerItems(final RegisterEvent event){

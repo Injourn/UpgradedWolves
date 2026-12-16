@@ -4,13 +4,13 @@ import com.example.upgradedwolves.command.LevelCommand;
 import com.example.upgradedwolves.command.WolfTypeCommand;
 
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 
 public class ModCommands {
 
     
     @SubscribeEvent
-    public void onEntityTypeRegistration(RegisterCommandsEvent event){
+    public static void onEntityTypeRegistration(RegisterCommandsEvent event){
         LevelCommand.regsiter(event.getDispatcher());
         WolfTypeCommand.register(event.getDispatcher());
     }

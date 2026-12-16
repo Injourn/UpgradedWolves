@@ -11,10 +11,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Spider;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.animal.Wolf;
-import net.minecraft.util.Mth;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class WolfAutoAttackTargetGoal extends NearestAttackableTargetGoal<Monster> implements IUpdateableGoal {
 
@@ -23,9 +22,9 @@ public class WolfAutoAttackTargetGoal extends NearestAttackableTargetGoal<Monste
 
     public WolfAutoAttackTargetGoal(Mob p_i50313_1_, Class<Monster> class1, boolean p_i50313_3_) {
         super(p_i50313_1_, class1, p_i50313_3_);
-        targetConditions.selector(entity -> (EntityAllowed(entity)));
+        targetConditions.selector((entity, level) -> (EntityAllowed(entity)));
         IWolfStats handler = WolfStatsHandler.getHandler((Wolf)mob);
-        targetConditions.range(Mth.clamp(10 + handler.getDetectionBonus()/2, 0, 30) );
+        targetConditions.range(Math.clamp(10 + handler.getDetectionBonus()/2, 0, 30) );
     }
 
     private boolean EntityAllowed(LivingEntity entity){
@@ -53,7 +52,7 @@ public class WolfAutoAttackTargetGoal extends NearestAttackableTargetGoal<Monste
 
     @Override
     public void Update(IWolfStats handler, Wolf wolf) {        
-        targetConditions.range(Mth.clamp(10 + handler.getDetectionBonus()/2, 0, 30) );
+        targetConditions.range(Math.clamp(10 + handler.getDetectionBonus()/2, 0, 30) );
     }
     
 }

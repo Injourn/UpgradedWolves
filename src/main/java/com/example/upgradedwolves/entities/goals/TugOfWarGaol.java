@@ -11,10 +11,11 @@ import com.example.upgradedwolves.network.message.RenderMessage;
 import com.example.upgradedwolves.network.PacketHandler;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public class TugOfWarGaol extends Goal {
@@ -43,7 +44,9 @@ public class TugOfWarGaol extends Goal {
         if(timeActive++ < 20*15 && distance < 64){
             return true;
         } else {
-            wolf.spawnAtLocation(new ItemStack(WolfToysHandler.TUF_OF_WAR_ROPE));
+            if (wolf.level() instanceof ServerLevel serverLevel) {
+                wolf.spawnAtLocation(serverLevel, new ItemStack(WolfToysHandler.TUF_OF_WAR_ROPE));
+            }
             playerIn = null;
             IWolfStats handler = WolfStatsHandler.getHandler(wolf);
             handler.clearRopeHolder();

@@ -1,21 +1,18 @@
 package com.example.upgradedwolves.network.message;
 
-import java.util.function.Supplier;
+import com.example.upgradedwolves.client.ClientMessageHandler;
 
-import com.example.upgradedwolves.capabilities.IWolfStats;
-import com.example.upgradedwolves.capabilities.WolfStatsHandler;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.fml.loading.FMLLoader;
 
 public class RenderMessage implements IMessage<RenderMessage> {
-    int wolfId;
-    int wolfValue;
-    int wolfFur;
+    public int wolfId;
+    public int wolfValue;
+    public int wolfFur;
     //true render Wolf color; false render wolf leash
-    boolean renderType;
+    public boolean renderType;
 
     public RenderMessage(){
         wolfId = 0;
@@ -55,18 +52,14 @@ public class RenderMessage implements IMessage<RenderMessage> {
     @Override
     public RenderMessage handle(RenderMessage message, CustomPayloadEvent.Context context) {
         context.enqueueWork(() -> {
-            Minecraft mc = Minecraft.getInstance();
-            Wolf wolf = (Wolf)mc.level.getEntity(message.wolfId);
-            IWolfStats handler = WolfStatsHandler.getHandler(wolf);
-            if(message.renderType){
-                handler.setWolfType(message.wolfValue);
-                handler.setWolffur(message.wolfFur);
+            // Client logic lives in ClientMessageHandler so this class stays loadable
+            // on the server (the encoder needs it) without tripping the dist cleaner.
+            if (FMLLoader.getDist() == Dist.CLIENT) {
+                ClientMessageHandler.handle(message);
             }
-            else
-                handler.clearRopeHolder();
         });
         context.setPacketHandled(true);
         return message;
     }
     
-}
+}

@@ -7,11 +7,13 @@ import com.example.upgradedwolves.common.TrainingEventHandler;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,19 +28,27 @@ public abstract class WolfChaseableEntity extends ThrowableItemProjectile {
     @Nullable
     private BlockState inBlockState;
 
-    public WolfChaseableEntity(EntityType<? extends WolfChaseableEntity> p_i50159_1_,LivingEntity entity, Level p_i50159_2_){
-        super(p_i50159_1_, entity, p_i50159_2_);
+    public WolfChaseableEntity(EntityType<? extends WolfChaseableEntity> type, LivingEntity owner, Level level, ItemStack item){
+        super(type, owner, level, item);
     }
 
-    public WolfChaseableEntity(EntityType<? extends WolfChaseableEntity> p_i50159_1_, Level p_i50159_2_) {
-        super(p_i50159_1_, p_i50159_2_);
+    public WolfChaseableEntity(EntityType<? extends WolfChaseableEntity> type, Level level) {
+        super(type, level);
+    }
+
+    protected void killSelf() {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.kill(serverLevel);
+        } else {
+            this.discard();
+        }
     }
 
     public void tick() {
         super.tick();
         timeOut++;
         if(timeOut >= 1200){
-            this.kill();
+            this.killSelf();
         }
         for(Wolf wolf : this.level().getEntitiesOfClass(Wolf.class, this.getBoundingBox())) {
             onCollideWithWolf(wolf);    
@@ -75,7 +85,7 @@ public abstract class WolfChaseableEntity extends ThrowableItemProjectile {
 
     @Override
     public void playerTouch(Player entityIn) {        
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean flag = this.getOwner().getUUID() == entityIn.getUUID() && !speedFactor(1) && tickCount > 20;
             if (flag && !entityIn.addItem(getItem())) {
                 flag = false;
@@ -83,7 +93,7 @@ public abstract class WolfChaseableEntity extends ThrowableItemProjectile {
     
             if (flag) {                
                 entityIn.take(this, 1);
-                this.kill();
+                this.killSelf();
             }
     
         }

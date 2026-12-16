@@ -1,8 +1,7 @@
 package com.example.upgradedwolves.personality;
 
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.phys.Vec3;
 
 public class CommonActionsController {
@@ -17,7 +16,9 @@ public class CommonActionsController {
     }
 
     public void growl(){
-        wolf.playSound(SoundEvents.WOLF_GROWL, 1, 1);
+        // Wolf growl/whine sound events were removed in MC 26.4; fall back to the
+        // wolf's ambient sound variant system.
+        wolf.playAmbientSound();
     }
 
     public void jump(){
@@ -27,7 +28,9 @@ public class CommonActionsController {
     }
 
     public void whine(){
-        wolf.playSound(SoundEvents.WOLF_WHINE, 1, .85f + (wolf.getRandom().nextFloat() * .3f));
+        // Wolf whine sound event was removed in MC 26.4; fall back to the
+        // wolf's ambient sound variant system.
+        wolf.playAmbientSound();
     }
 
     public void jumpTowards(LivingEntity entity){

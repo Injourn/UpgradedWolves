@@ -17,13 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public class LootLoader {
     List<BasicLootModel> lootModelList;
 
-    public LootLoader(ResourceLocation resource){
+    public LootLoader(Identifier resource){
         try{
             Resource iresource = (Resource) Minecraft.getInstance().getResourceManager().getResource(resource).get();
             Gson lootData =  new Gson();
@@ -46,7 +46,7 @@ public class LootLoader {
             bound += b.chance;
             if(rand < bound){
                 String itemId = b.items.get(r.nextInt(b.items.size()));
-                Item selectedItem = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(itemId));
+                Item selectedItem = ForgeRegistries.ITEMS.getValue(Identifier.parse(itemId));
                 return new ItemStack(selectedItem);
             }
         }

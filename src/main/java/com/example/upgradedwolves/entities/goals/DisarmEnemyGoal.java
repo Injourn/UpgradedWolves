@@ -8,7 +8,7 @@ import com.example.upgradedwolves.entities.utilities.AbilityEnhancer;
 import com.example.upgradedwolves.entities.utilities.EntityFinder;
 
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 
@@ -48,7 +48,9 @@ public class DisarmEnemyGoal extends CoolDownGoal{
                 if(itemSlot >= 0){
                     handler.getInventory().insertItem(itemSlot, item, false);
                 } else {
-                    wolf.spawnAtLocation(item);
+                    if (wolf.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                        wolf.spawnAtLocation(serverLevel, item);
+                    }
                 }
             }
         }

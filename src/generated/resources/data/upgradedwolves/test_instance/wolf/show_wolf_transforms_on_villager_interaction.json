@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "upgradedwolves:wolf/show_wolf_transforms_on_villager_interaction",
+  "max_ticks": 100,
+  "structure": "upgradedwolves:gametest_template"
+}

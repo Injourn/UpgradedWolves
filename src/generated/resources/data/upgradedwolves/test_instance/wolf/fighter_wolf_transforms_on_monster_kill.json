@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "upgradedwolves:wolf/fighter_wolf_transforms_on_monster_kill",
+  "max_ticks": 100,
+  "structure": "upgradedwolves:gametest_template"
+}

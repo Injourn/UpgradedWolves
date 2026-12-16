@@ -6,7 +6,7 @@ import com.example.upgradedwolves.utils.RandomRangeTimer;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public class IntimidateExpression extends Expressions {
     private CommonActionsController controller;

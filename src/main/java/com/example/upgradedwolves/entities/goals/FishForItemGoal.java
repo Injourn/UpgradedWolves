@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.example.upgradedwolves.entities.utilities.AbilityEnhancer;
 
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -39,8 +39,10 @@ public class FishForItemGoal extends CoolDownGoal {
     @Override
     public void start() {        
         super.start();
-        for (ItemStack itemStack : itemStackList) {
-            wolf.spawnAtLocation(itemStack);
+        if (wolf.level() instanceof ServerLevel serverLevel) {
+            for (ItemStack itemStack : itemStackList) {
+                wolf.spawnAtLocation(serverLevel, itemStack);
+            }
         }
         startCoolDown(AbilityEnhancer.minMaxIncrease(wolf, 40, 10, 70));
     }

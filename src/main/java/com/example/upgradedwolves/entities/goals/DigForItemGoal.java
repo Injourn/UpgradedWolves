@@ -6,9 +6,10 @@ import com.example.upgradedwolves.network.PacketHandler;
 import com.example.upgradedwolves.network.message.CreateParticleForMobMessage;
 
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.BlockPos;
@@ -47,12 +48,15 @@ public class DigForItemGoal extends CoolDownGoal {
     @Override
     public boolean canContinueToUse() {
         if(currentTime++ < timer){
-            wolf.playSound(type.getBlock().getSoundType(null, null, null, null).getPlaceSound(), 0.5F, (1.0F + (wolf.getRandom().nextFloat() - wolf.getRandom().nextFloat()) * 0.2F) * 0.7F);            
+            type.getSounds(wolf.level()).placeSound().ifPresent(sound ->
+                wolf.playSound(sound, 0.5F, (1.0F + (wolf.getRandom().nextFloat() - wolf.getRandom().nextFloat()) * 0.2F) * 0.7F));
             PacketHandler.INSTANCE.send(new CreateParticleForMobMessage(wolf.getId(),new BlockParticleOption(ParticleTypes.BLOCK, type),1),PacketDistributor.TRACKING_ENTITY.with(wolf));            
             return true;
         }
         currentTime = 0;
-        wolf.spawnAtLocation(itemToDrop);
+        if (wolf.level() instanceof ServerLevel serverLevel) {
+            wolf.spawnAtLocation(serverLevel, itemToDrop);
+        }
         startCoolDown(AbilityEnhancer.increaseMin(wolf, 10) * 10);
         return false;
     }

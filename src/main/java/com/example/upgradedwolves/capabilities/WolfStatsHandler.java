@@ -26,21 +26,19 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 public class WolfStatsHandler {
@@ -48,12 +46,15 @@ public class WolfStatsHandler {
     public static final Capability<IWolfStats> CAPABILITY_WOLF_STATS = CapabilityManager.get(new CapabilityToken<>() {});
 
     public static void register() {        
-        MinecraftForge.EVENT_BUS.register(new WolfStatsHandler());
+        AttachCapabilitiesEvent.Entities.BUS.addListener(WolfStatsHandler::attachCapabilities);
     }
 
     @Nullable
     public static IWolfStats getHandler(Wolf entity) {
         IWolfStats stats = entity.getCapability(CAPABILITY_WOLF_STATS, Direction.DOWN).orElse(null);
+        if (stats == null) {
+            return null;
+        }
         stats.setActiveWolf(entity);
         if(stats.getWolfPersonality() == null){
             Random rand = new Random();
@@ -73,16 +74,10 @@ public class WolfStatsHandler {
         return stats;
     }
 
-    @SubscribeEvent
-    public void attachCapabilities(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof Wolf) {
-            event.addCapability(UpgradedWolves.getId("wolf_stats"), new Provider((Wolf) event.getObject()));
+    public static void attachCapabilities(AttachCapabilitiesEvent.Entities event) {
+        if (event.getObject() instanceof Wolf wolf) {
+            event.addCapability(UpgradedWolves.getId("wolf_stats"), new Provider(wolf));
         }
-    }
-
-    @SubscribeEvent
-    public void registerCapability(RegisterCapabilitiesEvent event){
-        event.register(IWolfStats.class);
     }
     
     public static class WolfStats implements IWolfStats {
@@ -494,7 +489,7 @@ public class WolfStatsHandler {
         }
 
         @Override
-        public CompoundTag serializeNBT()
+        public CompoundTag serializeNBT(HolderLookup.Provider registryAccess)
         {
             CompoundTag nbt = new CompoundTag();
             INSTANCE.InitLove();          
@@ -526,23 +521,23 @@ public class WolfStatsHandler {
         }
 
         @Override
-        public void deserializeNBT(CompoundTag compound)
+        public void deserializeNBT(HolderLookup.Provider registryAccess, CompoundTag compound)
         {
             
-            CompoundTag next = (CompoundTag)compound;            
-            INSTANCE.setLevel(WolfStatsEnum.Speed, next.getInt("SpeedLevel"));
-            INSTANCE.setLevel(WolfStatsEnum.Strength, next.getInt("StrengthLevel"));
-            INSTANCE.setLevel(WolfStatsEnum.Intelligence, next.getInt("IntelligenceLevel"));
-            INSTANCE.setLevel(WolfStatsEnum.Love, next.getInt("LoveLevel"));
-            INSTANCE.addXp(WolfStatsEnum.Speed, next.getInt("SpeedXp"));
-            INSTANCE.addXp(WolfStatsEnum.Strength, next.getInt("StrengthXp"));
-            INSTANCE.addXp(WolfStatsEnum.Intelligence, next.getInt("IntelligenceXp"));
-            INSTANCE.setWolfType(next.getInt("WolfType"));
-            INSTANCE.setWolffur(next.getInt("WolfFur"));
-            INSTANCE.getInventory().deserializeNBT(wolf.registryAccess(), next.getCompound("Inventory"));
-            CompoundTag position = next.getCompound("RoamPosition");
-            INSTANCE.setRoamPoint(position.getBoolean("isNotNull") ? new Vec3(position.getDouble("x"),position.getDouble("y"),position.getDouble("z")) : null);
-            CompoundTag personalityTag = next.getCompound("Personality");
+            CompoundTag next = compound;            
+            INSTANCE.setLevel(WolfStatsEnum.Speed, next.getIntOr("SpeedLevel", 0));
+            INSTANCE.setLevel(WolfStatsEnum.Strength, next.getIntOr("StrengthLevel", 0));
+            INSTANCE.setLevel(WolfStatsEnum.Intelligence, next.getIntOr("IntelligenceLevel", 0));
+            INSTANCE.setLevel(WolfStatsEnum.Love, next.getIntOr("LoveLevel", 0));
+            INSTANCE.addXp(WolfStatsEnum.Speed, next.getIntOr("SpeedXp", 0));
+            INSTANCE.addXp(WolfStatsEnum.Strength, next.getIntOr("StrengthXp", 0));
+            INSTANCE.addXp(WolfStatsEnum.Intelligence, next.getIntOr("IntelligenceXp", 0));
+            INSTANCE.setWolfType(next.getIntOr("WolfType", 0));
+            INSTANCE.setWolffur(next.getIntOr("WolfFur", 0));
+            INSTANCE.getInventory().deserializeNBT(wolf.registryAccess(), next.getCompoundOrEmpty("Inventory"));
+            CompoundTag position = next.getCompoundOrEmpty("RoamPosition");
+            INSTANCE.setRoamPoint(position.getBooleanOr("isNotNull", false) ? new Vec3(position.getDoubleOr("x", 0), position.getDoubleOr("y", 0), position.getDoubleOr("z", 0)) : null);
+            CompoundTag personalityTag = next.getCompoundOrEmpty("Personality");
             if(!personalityTag.isEmpty())
                 INSTANCE.setWolfPersonality(PersonalitySerializer.deserializeNbt(personalityTag));
             INSTANCE.InitLove();

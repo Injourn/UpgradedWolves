@@ -1,22 +1,15 @@
 package com.example.upgradedwolves.network.message;
 
-import java.util.function.Supplier;
+import com.example.upgradedwolves.client.ClientMessageHandler;
 
-import com.example.upgradedwolves.capabilities.TrainingHandler;
-import com.example.upgradedwolves.capabilities.TrainingHandler.ITraining;
-import com.example.upgradedwolves.common.TrainingEventHandler;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 
 public class TrainingItemMessage implements IMessage<TrainingItemMessage> {
-    int wolfValue;
-    int playerId;
+    public int wolfValue;
+    public int playerId;
     public TrainingItemMessage(){
         wolfValue = 0;
         playerId = 0;
@@ -41,25 +34,16 @@ public class TrainingItemMessage implements IMessage<TrainingItemMessage> {
     @Override
     public TrainingItemMessage handle(TrainingItemMessage message, CustomPayloadEvent.Context context) {
         context.enqueueWork(() -> {
-            setItemAttribute(message);
+            // Client-side only (FG7 no longer supports @OnlyIn on mod classes); this
+            // packet is only ever sent to players, but guard anyway. The client logic
+            // lives in ClientMessageHandler so this class can be loaded on the server
+            // (the encoder needs it) without tripping the dist cleaner.
+            if (FMLLoader.getDist() == Dist.CLIENT) {
+                ClientMessageHandler.handle(message);
+            }
         });
         context.setPacketHandled(true);
         return message;
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void setItemAttribute(TrainingItemMessage message){
-        Minecraft mc = Minecraft.getInstance();
-        if(mc.level == null)
-            return;
-        LocalPlayer player = (LocalPlayer)mc.level.getEntity(message.playerId);
-        if(player == null)
-            return;
-        ItemStack foodItem = TrainingEventHandler.getFoodStack(player);
-        ITraining handler = TrainingHandler.getHandler(foodItem);
-        if(handler == null)
-            return;
-        handler.setAttribute(message.wolfValue);
     }
 
 }

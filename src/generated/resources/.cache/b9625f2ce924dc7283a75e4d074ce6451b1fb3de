@@ -1,0 +1,11 @@
+// 26.4	2026-12-15T21:12:47.080203032	Registries for upgradedwolves reloadable
+0510b5e8cb804282a4edb69cebf477812c07e933 data/minecraft/loot_table/chests/abandoned_mineshaft.json
+bf5c1dfa697f98889b2ff229954476eb6bbfd6cf data/minecraft/loot_table/chests/bastion_treasure.json
+c35d90fcc44dbf639e42d0d1c36f0f0025f43ca5 data/minecraft/loot_table/chests/desert_pyramid.json
+d0c1848921547a0699b27fc3176ae18cee38e3f9 data/minecraft/loot_table/chests/jungle_temple.json
+2a9ecb4400ce66da636808e4edfbeaf9f0c1a0a9 data/minecraft/loot_table/chests/shipwreck_treasure.json
+d41d666a88dc0eb4f66ac405e76b17ca3e455131 data/minecraft/loot_table/chests/simple_dungeon.json
+496113600205b11fe61a9aaeaaa93ed500fd1672 data/minecraft/loot_table/chests/spawn_bonus_chest.json
+e352812ba61ae30d0c0e9d6e863003f83f65a55a data/minecraft/loot_table/chests/stronghold_corridor.json
+17d2f284f7bded6b3bd991452424a7eb05d0da49 data/minecraft/loot_table/chests/stronghold_crossing.json
+af7eea1d3030a1cb96e13d3d2edfd5f6b19486f5 data/minecraft/loot_table/chests/village/village_taiga_house.json

@@ -13,7 +13,7 @@ import com.example.upgradedwolves.personality.expressions.Expressions;
 import com.example.upgradedwolves.personality.expressions.ReciprocalExpression;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public abstract class WolfPersonality {    
     public Behavior subBehavior;

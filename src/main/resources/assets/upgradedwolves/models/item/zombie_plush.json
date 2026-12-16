@@ -2,7 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
-		"0": "upgradedwolves:item/zombie_plush"
+		"0": "upgradedwolves:item/zombie_plush",
+		"particle": "upgradedwolves:item/zombie_plush"
 	},
 	"elements": [
 		{

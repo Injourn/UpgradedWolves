@@ -2,16 +2,17 @@ package com.example.upgradedwolves.network.message;
 
 import java.util.UUID;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
+import com.example.upgradedwolves.client.ClientMessageHandler;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.fml.loading.FMLLoader;
 
 public class MovePlayerMessage implements IMessage<MovePlayerMessage> {
-    UUID playerId;
-    double d0;
-    double d1;
-    double d2;
+    public UUID playerId;
+    public double d0;
+    public double d1;
+    public double d2;
 
     public MovePlayerMessage(){
         this.playerId = UUID.randomUUID();
@@ -45,9 +46,11 @@ public class MovePlayerMessage implements IMessage<MovePlayerMessage> {
     @Override
     public MovePlayerMessage handle(MovePlayerMessage message, CustomPayloadEvent.Context context) {
         context.enqueueWork(() -> {
-            Minecraft mc = Minecraft.getInstance();
-            Player playerIn = (Player)mc.level.getPlayerByUUID(message.playerId);
-            playerIn.setDeltaMovement(playerIn.getDeltaMovement().add(Math.copySign(message.d0 * message.d0 * 0.5D, -message.d0), Math.copySign(message.d1 * message.d1 * 0.5D, -message.d1), Math.copySign(message.d2 * message.d2 * 0.5D, -message.d2)));
+            // Client logic lives in ClientMessageHandler so this class stays loadable
+            // on the server (the encoder needs it) without tripping the dist cleaner.
+            if (FMLLoader.getDist() == Dist.CLIENT) {
+                ClientMessageHandler.handle(message);
+            }
         });
         context.setPacketHandled(true);
         return message;

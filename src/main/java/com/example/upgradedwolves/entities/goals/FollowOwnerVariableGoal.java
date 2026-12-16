@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -85,7 +85,7 @@ public class FollowOwnerVariableGoal extends FollowOwnerGoal{
         } else if (!this.isTeleportFriendlyBlock(BlockPos.containing(x, y, z))) {
            return false;
         } else {
-           this.tameable.lerpTo((double)x + 0.5D, (double)y, (double)z + 0.5D, this.tameable.getYRot(), this.tameable.getXRot(),1);
+           this.tameable.teleportTo((double)x + 0.5D, (double)y, (double)z + 0.5D);
            this.navigator.stop();
            return true;
         }

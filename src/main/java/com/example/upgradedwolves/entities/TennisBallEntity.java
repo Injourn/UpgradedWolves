@@ -10,7 +10,7 @@ import com.example.upgradedwolves.itemHandler.WolfToysHandler;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -40,8 +40,8 @@ public class TennisBallEntity extends WolfChaseableEntity implements IEntityAddi
         super(p_i50159_1_, p_i50159_2_);
     }
 
-    public TennisBallEntity(EntityType<? extends TennisBallEntity> p_i50159_1_,LivingEntity entity, Level p_i50159_2_){
-        super(p_i50159_1_,entity,p_i50159_2_);
+    public TennisBallEntity(EntityType<? extends TennisBallEntity> type, LivingEntity owner, Level level){
+        super(type, owner, level, new ItemStack(WolfToysHandler.TENNIS_BALL));
     }
 
     @Override
@@ -59,8 +59,10 @@ public class TennisBallEntity extends WolfChaseableEntity implements IEntityAddi
         if(result.getType() == HitResult.Type.BLOCK){
             BlockHitResult blockResult = (BlockHitResult)result;
             Vec3 vector3d1 = this.getDeltaMovement();
-            if(this.getDeltaMovement().length() > 0.2)
-                this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), level().getBlockState(blockResult.getBlockPos()).getBlock().getSoundType(null, null, null, null).getPlaceSound(), SoundSource.BLOCKS, 0.5F, (1.0F + (this.level().random.nextFloat() - this.level().random.nextFloat()) * 0.2F) * 0.7F, false);
+            if(this.getDeltaMovement().length() > 0.2) {
+                net.minecraft.world.level.block.sounds.BlockSoundSet soundSet = level().getBlockState(blockResult.getBlockPos()).getSounds(level(), blockResult.getBlockPos(), null);
+                soundSet.placeSound().ifPresent(sound -> this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound.value(), SoundSource.BLOCKS, 0.5F, (1.0F + (this.level().getRandom().nextFloat() - this.level().getRandom().nextFloat()) * 0.2F) * 0.7F, false));
+            }
             if(blockResult.getDirection().getAxis() == Direction.Axis.Y && this.getDeltaMovement().length() < 0.1)
                 super.OnHitBlock(blockResult);
             else
@@ -111,7 +113,7 @@ public class TennisBallEntity extends WolfChaseableEntity implements IEntityAddi
             WolfFindAndPickUpItemGoal goal = (WolfFindAndPickUpItemGoal)WolfPlayerInteraction.getWolfGoal(wolf, WolfFindAndPickUpItemGoal.class);
             if(goal != null)
                 goal.setEndPoint(wolf.getPosition(1));
-            this.kill();
+            this.killSelf();
         }
     }
 

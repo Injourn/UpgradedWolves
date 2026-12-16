@@ -1,19 +1,17 @@
 package com.example.upgradedwolves.network.message;
 
-import java.util.function.Supplier;
-
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.animal.Wolf;
+import com.example.upgradedwolves.client.ClientMessageHandler;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.world.InteractionHand;
+import net.minecraftforge.fml.loading.FMLLoader;
 
 public class SyncWolfHandMessage implements IMessage<SyncWolfHandMessage> {    
-    int wolfId;
-    ItemStack item;
+    public int wolfId;
+    public ItemStack item;
 
     public SyncWolfHandMessage(){
         this.wolfId = 0;
@@ -42,10 +40,13 @@ public class SyncWolfHandMessage implements IMessage<SyncWolfHandMessage> {
     @Override
     public SyncWolfHandMessage handle(SyncWolfHandMessage message, CustomPayloadEvent.Context context) {
         context.enqueueWork(() -> {
-            Minecraft mc = Minecraft.getInstance();
-            Wolf wolf = (Wolf)mc.level.getEntity(message.wolfId);            
-            wolf.setItemInHand(InteractionHand.MAIN_HAND, message.item);
+            // Client logic lives in ClientMessageHandler so this class stays loadable
+            // on the server (the encoder needs it) without tripping the dist cleaner.
+            if (FMLLoader.getDist() == Dist.CLIENT) {
+                ClientMessageHandler.handle(message);
+            }
         });
+        context.setPacketHandled(true);
         return message;
     }
 }
