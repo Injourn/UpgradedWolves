@@ -55,21 +55,43 @@ jobs:
         run: |
           JAR=$(find ./build/libs -maxdepth 1 -name '*.jar' ! -name '*dev.jar' ! -name '*sources.jar' | head -1)
           echo "result=$(basename "${JAR%.jar}")" >> "$GITHUB_OUTPUT"
+      # Print every CurseForge game-version entry matching our tags. The upload API
+      # rejects numeric IDs that belong to a dependency invalid for this project
+      # (errorCode 1009), and /api/game/versions contains same-name entries from
+      # other dependencies, so this dump makes any future mismatch visible in the log.
+      - name: Diagnose CurseForge game versions
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          CF_TOKEN: ${{ secrets.CFUPLOADKEY }}
+        run: |
+          curl -s -H "X-Api-Token: $CF_TOKEN" \
+            https://minecraft.curseforge.com/api/game/versions \
+            | jq '[.[] | select(.name == "26.4" or .name == "Forge" or .name == "Java 25" or .name == "Client" or .name == "Server")]'
+      # Uploads via the CurseForge API directly. gameVersionNames (names) is used
+      # instead of gameVersions (numeric IDs): CF resolves names project-scoped,
+      # so same-name entries belonging to invalid dependencies can never leak in.
       - name: Upload to curseforge
-        uses: itsmeow/curseforge-upload@v3
-        with:
-          token: ${{ secrets.CFUPLOADKEY }}
-          project_id: 509557
-          game_endpoint: minecraft
-          file_path: ./build/libs/${{ steps.fname.outputs.result }}.jar
-          changelog: ${{ steps.changelog.outputs.log }}
-          display_name: ${{ steps.fname.outputs.result }}.jar
-          # The upload action resolves these names to CurseForge IDs via the
-          # /api/game/versions endpoint. TODO: if name resolution fails, look up the numeric
-          # IDs at https://minecraft.curseforge.com/api/game/versions?token=<CFUPLOADKEY>
-          # and replace the names with them.
-          game_versions: "26.4,Java 25,Forge"
-          release_type: release
+        env:
+          CF_TOKEN: ${{ secrets.CFUPLOADKEY }}
+          CHANGELOG: ${{ steps.changelog.outputs.log }}
+          DISPLAY_NAME: ${{ steps.fname.outputs.result }}.jar
+          FILE_PATH: ./build/libs/${{ steps.fname.outputs.result }}.jar
+        run: |
+          jq -cn \
+            --arg changelog "$CHANGELOG" \
+            --arg display "$DISPLAY_NAME" \
+            '{changelog: $changelog, changelogType: "markdown", displayName: $display, releaseType: "release", gameVersionNames: ["Client", "Server", "26.4", "Forge", "Java 25"]}' \
+            > cf-metadata.json
+          response=$(curl -s -w '\n%{http_code}' -X POST \
+            "https://minecraft.curseforge.com/api/projects/509557/upload-file" \
+            -H "X-Api-Token: $CF_TOKEN" \
+            -F "file=@${FILE_PATH}" \
+            -F "metadata=<cf-metadata.json")
+          code=${response##*$'\n'}
+          body=${response%$'\n'*}
+          echo "HTTP $code: $body"
+          test "$code" = "200"
       - name: Create Git Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
